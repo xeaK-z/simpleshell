@@ -2,6 +2,8 @@
 #include <string.h>
 #include <stdlib.h>
 
+#define SEPARATOR " \n"
+
 int main(int argc, char*argv[])
 {
    // printf("%s\n", argv[1]);
@@ -14,10 +16,19 @@ int main(int argc, char*argv[])
 
         if(fgets(buffer, 1024, stdin))
         {
+            char *test = strdup(buffer);
+            printf("you type in %s\n", test);
+            char *token = strtok(buffer, SEPARATOR);
             
+        
+            printf("token is %s\n", token);
+            if(strcmp(token, "quit") == 0)
+            {
+                exit(0);
+            }
         }
 
-        
+    
     }
 
 /*
