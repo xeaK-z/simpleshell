@@ -5,6 +5,8 @@
 #define SEPARATOR " \n"
 #define MAX_ARGS 64
 
+extern char ** environ;
+
 int main(int argc, char*argv[])
 {
    // printf("%s\n", argv[1]);
@@ -16,6 +18,12 @@ int main(int argc, char*argv[])
     while(!feof(stdin)){
         fputs(prompt, stdout);
 
+        /*
+        int i;
+        for (i = 0; environ[i] != NULL; i++)
+            printf("%s\n",environ[i]);
+            */
+    
         if(fgets(buffer, 1024, stdin))
         {
             char *args[MAX_ARGS]; // need a better name
@@ -44,6 +52,11 @@ int main(int argc, char*argv[])
             if(strcmp(pointerToArgs[0], "quit") == 0)
             {
                 exit(0);
+            }
+
+            else if(strcmp(pointerToArgs[0], "cd") == 0)
+            {
+                printf("Current Directory: %s\n", getenv("PWD"));
             }
         }
 
