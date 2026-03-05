@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
+#include <unistd.h>
 
 #define SEPARATOR " \n"
 #define MAX_ARGS 64
@@ -56,7 +57,18 @@ int main(int argc, char*argv[])
 
             else if(strcmp(pointerToArgs[0], "cd") == 0)
             {
+                if (pointerToArgs[1]){
+                    if(chdir(pointerToArgs[1]) == 0)
+                    {
+                        printf("success\n");
+                    }
+                    else{
+                        printf("failure\n");
+                    }
+                }
+                else{
                 printf("Current Directory: %s\n", getenv("PWD"));
+                }
             }
         }
 
