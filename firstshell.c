@@ -70,6 +70,14 @@ int main(int argc, char*argv[])
                 printf("Current Directory: %s\n", getenv("PWD"));
                 }
             }
+
+            else if(strcmp(pointerToArgs[0], "environ") == 0)
+            {
+                int i;
+                for (i = 0; environ[i] != NULL; i++)
+                    printf("%s\n",environ[i]);
+                
+            }
         }
 
     
