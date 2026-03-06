@@ -3,7 +3,7 @@
 #include <stdlib.h>
 #include <unistd.h>
 
-#define SEPARATOR " \n"
+#define SEPARATOR " \n\t"
 #define MAX_ARGS 64
 
 extern char ** environ;
@@ -51,11 +51,10 @@ int main(int argc, char*argv[])
                 args[x] = token;
                 
             }
-            
            // for(int x = 0; x < sizeof(pointerToArgs) / sizeof(pointerToArgs[0]); ++x)
             //{
-              //  printf("%s\n", pointerToArgs[x]);
-           // }
+             //   printf("%s\n", pointerToArgs[x]);
+          // }
             if(strcmp(pointerToArgs[0], "quit") == 0)
             {
                 exit(0);
@@ -64,7 +63,15 @@ int main(int argc, char*argv[])
             else if(strcmp(pointerToArgs[0], "echo") == 0 ){
                 if(pointerToArgs[1])
                 {
-                    printf("%s\n", pointerToArgs[1]);
+                    char strcatBuffer[100] = "";
+                    for(int i = 1; i < x; ++i)
+                {
+                        strcat(strcatBuffer, pointerToArgs[i]);
+                        strcat(strcatBuffer, " ");
+                }   
+                    
+
+                    printf("%s\n", strcatBuffer);
 
                 }
 
