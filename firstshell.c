@@ -15,50 +15,17 @@ int main(int argc, char*argv[])
     char **pointerToArgs;
     char buffer[1024];  // CHECK BACK 
     char * prompt = "==>";
+    FILE *pFile = stdin;
 
-    while(!feof(stdin)){
-        if(argv[1]){
-            char *args[MAX_ARGS];
-            pointerToArgs = args;
-            printf("i see you input a batch file in nice.\n");
-            FILE *pFile = fopen(argv[1], "r");
-            
-            while(fgets(buffer, 100, pFile)){
-                int x = 0;
-                char *token = strtok(buffer, SEPARATOR);
-                args[x] = token;
-            
-                while(token != NULL)
-            {
-                x = x + 1;
-                printf("token is %s\n", token);
-                token = strtok(NULL, SEPARATOR);
-                args[x] = token;
-                
-            }
-
-            if(strcmp(pointerToArgs[0], "environ") == 0)
-            {
-                int i;
-                for (i = 0; environ[i] != NULL; i++)
-                    printf("%s\n",environ[i]);
-                
-            }
-
-            }
-                    
-            exit(0);
+    if(argv[1]){
+        pFile = fopen(argv[1], "r");
+    }
+    else{
+        fputs(prompt, stdout);
         }
 
-        fputs(prompt, stdout);
-
-        /*
-        int i;
-        for (i = 0; environ[i] != NULL; i++)
-            printf("%s\n",environ[i]);
-            */
-    
-        if(fgets(buffer, 1024, stdin))
+    while(!feof(pFile)){
+        if(fgets(buffer, 1024, pFile))
         {
             char *args[MAX_ARGS]; // need a better name
             pointerToArgs = args;
