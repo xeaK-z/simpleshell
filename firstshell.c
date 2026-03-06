@@ -20,11 +20,17 @@ int main(int argc, char*argv[])
     if(argv[1]){
         pFile = fopen(argv[1], "r");
     }
+    /*
     else{
         fputs(prompt, stdout);
-        }
+        }*/
 
     while(!feof(pFile)){
+        if (pFile == stdin)
+        {
+            fputs(prompt, stdout);
+        }
+
         if(fgets(buffer, 1024, pFile))
         {
             char *args[MAX_ARGS]; // need a better name
@@ -53,6 +59,15 @@ int main(int argc, char*argv[])
             if(strcmp(pointerToArgs[0], "quit") == 0)
             {
                 exit(0);
+            }
+
+            else if(strcmp(pointerToArgs[0], "echo") == 0 ){
+                if(pointerToArgs[1])
+                {
+                    printf("%s\n", pointerToArgs[1]);
+
+                }
+
             }
 
             else if(strcmp(pointerToArgs[0], "cd") == 0)
