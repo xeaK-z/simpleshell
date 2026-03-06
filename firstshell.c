@@ -60,6 +60,12 @@ int main(int argc, char*argv[])
                 exit(0);
             }
 
+            else if (strcmp(pointerToArgs[0], "clr") == 0)
+                {
+                    system("clear");
+                }
+    
+
             else if(strcmp(pointerToArgs[0], "echo") == 0 ){
                 if(pointerToArgs[1])
                 {
@@ -105,11 +111,5 @@ int main(int argc, char*argv[])
     
     }
 
-/*
-    if (strcmp(argv[1], "clr") == 0)
-    {
-        system("clear");
-    }
-    printf("hello\n");
-    */
+
 }
