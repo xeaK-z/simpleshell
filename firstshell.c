@@ -92,8 +92,10 @@ int main(int argc, char*argv[])
                 if (pointerToArgs[1]){
                     if(chdir(pointerToArgs[1]) == 0)
                     {
+                        
                         printf("success\n");
                         getcwd(currentDir, sizeof(currentDir));
+                        setenv("PWD", currentDir, 1);
                         printf("Current Directory: %s\n", currentDir);
                     }
                     else{
