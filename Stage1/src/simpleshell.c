@@ -32,12 +32,15 @@ int main(int argc, char*argv[])
             pointerToArgs = args;
             
             char *test = strdup(buffer);
+            if (strcmp(buffer, "\n") != 0) // if you haven't wrote anything and just pressed enter.
+            {
+                            
+            printf("%s", test);
             printf("you type in %s\n", test);
             char *token = strtok(buffer, SEPARATOR);
             int x = 0;
             args[x] = token;
            // printf("THIS JUST A TEST OK: %s\n", *pointerToArgs++);
-
             while(token != NULL)
             {
                 x = x + 1;
@@ -100,11 +103,11 @@ int main(int argc, char*argv[])
             else if (strcmp(pointerToArgs[0], "pause") == 0)
             {
                 printf("THE SHELL IS PAUSED\n");
-                getchar();
+                getchar(); 
                 
             }
+            }
         }
-
     
     }
 
