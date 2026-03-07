@@ -79,6 +79,13 @@ int main(int argc, char*argv[])
 
             }
 
+            else if (strcmp(pointerToArgs[0], "dir") == 0)
+            {
+                char buffer[100];
+                sprintf(buffer, "ls -al %s", pointerToArgs[1]);
+                system(buffer);
+            }
+
             else if(strcmp(pointerToArgs[0], "cd") == 0)
             {
                 char currentDir[1024];
