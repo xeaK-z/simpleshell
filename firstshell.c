@@ -106,6 +106,13 @@ int main(int argc, char*argv[])
                     printf("%s\n",environ[i]);
                 
             }
+
+            else if (strcmp(pointerToArgs[0], "pause") == 0)
+            {
+                printf("THE SHELL IS PAUSED\n");
+                getchar();
+                
+            }
         }
 
     
