@@ -14,7 +14,7 @@ int main(int argc, char*argv[])
     char **pointerToArgs;
     char buffer[1024];  // CHECK BACK 
     char * prompt = "==>";
-    FILE *pFile = stdin;
+    FILE *pFile = stdin; 
 
     if(argv[1]){
         pFile = fopen(argv[1], "r");
@@ -37,10 +37,14 @@ int main(int argc, char*argv[])
                             
             printf("%s", test);
             printf("you type in %s\n", test);
-            char *token = strtok(buffer, SEPARATOR);
+          //  char *token = strtok(buffer, SEPARATOR);
+            
             int x = 0;
-            args[x] = token;
-           // printf("THIS JUST A TEST OK: %s\n", *pointerToArgs++);
+            int *numOfTokens = &x;
+
+            createTokens(buffer, args, numOfTokens); // tokens are stored in args
+          //  args[x] = token;
+          /*
             while(token != NULL)
             {
                 x = x + 1;
@@ -49,6 +53,7 @@ int main(int argc, char*argv[])
                 args[x] = token;
                 
             }
+                */
 
             if(strcmp(pointerToArgs[0], "quit") == 0)
             {
@@ -70,7 +75,7 @@ int main(int argc, char*argv[])
                 if(pointerToArgs[1])
                 {
                     char strcatBuffer[100] = "";
-                    joinToken(strcatBuffer, x, pointerToArgs);
+                    joinToken(strcatBuffer, *numOfTokens, pointerToArgs);
                     
                     printf("%s\n", strcatBuffer);
 
@@ -113,6 +118,7 @@ int main(int argc, char*argv[])
 
 
 }
+
 
 
 

@@ -4,6 +4,7 @@
 #include <unistd.h>
 #include "simpleshell.h"
 
+#define SEPARATOR " \n\t"
 
 extern char ** environ;
 
@@ -44,4 +45,21 @@ void ChangeDirTo(char*arg)
     else{
         printf("failure\n");
     }
+}
+
+void createTokens(char *strToReadFrom, char**args, int*numOfTokens){
+    char *token = strtok(strToReadFrom, SEPARATOR);
+    int x = 0;
+    args[x] = token;
+
+    while(token != NULL)
+    {
+        x = x + 1;
+        printf("token is %s\n", token);
+        token = strtok(NULL, SEPARATOR);
+        args[x] = token;
+        
+    }
+
+    *numOfTokens = x;
 }
