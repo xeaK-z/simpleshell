@@ -46,10 +46,7 @@ int main(int argc, char*argv[])
                 args[x] = token;
                 
             }
-           // for(int x = 0; x < sizeof(pointerToArgs) / sizeof(pointerToArgs[0]); ++x)
-            //{
-             //   printf("%s\n", pointerToArgs[x]);
-          // }
+
             if(strcmp(pointerToArgs[0], "quit") == 0)
             {
                 exit(0);
@@ -65,13 +62,8 @@ int main(int argc, char*argv[])
                 if(pointerToArgs[1])
                 {
                     char strcatBuffer[100] = "";
-                    for(int i = 1; i < x; ++i)
-                {
-                        strcat(strcatBuffer, pointerToArgs[i]);
-                        strcat(strcatBuffer, " ");
-                }   
+                    joinToken(strcatBuffer, x, pointerToArgs);
                     
-
                     printf("%s\n", strcatBuffer);
 
                 }
@@ -97,8 +89,7 @@ int main(int argc, char*argv[])
 
             else if(strcmp(pointerToArgs[0], "environ") == 0)
             {
-                PrintEnvironStr(); 
-                           
+                PrintEnvironStr();                            
             }
 
             else if (strcmp(pointerToArgs[0], "pause") == 0)
@@ -114,4 +105,6 @@ int main(int argc, char*argv[])
 
 
 }
+
+
 

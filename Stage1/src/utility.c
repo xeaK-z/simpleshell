@@ -7,6 +7,17 @@
 
 extern char ** environ;
 
+char *joinToken(char *strcatBuffer, int x, char **pointerToArgs)
+{
+    for(int i = 1; i < x; ++i)
+{
+        strcat(strcatBuffer, pointerToArgs[i]);
+        strcat(strcatBuffer, " ");
+}
+    return strcatBuffer;
+
+}   
+
 void PrintEnvironStr(){
     int i;
         for (i = 0; environ[i] != NULL; i++)
