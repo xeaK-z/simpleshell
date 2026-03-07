@@ -11,8 +11,6 @@ extern char ** environ;
 
 int main(int argc, char*argv[])
 {
-   // printf("%s\n", argv[1]);
-   // printf("%s\n", argv[2]);
     char **pointerToArgs;
     char buffer[1024];  // CHECK BACK 
     char * prompt = "==>";
@@ -89,23 +87,11 @@ int main(int argc, char*argv[])
 
             else if(strcmp(pointerToArgs[0], "cd") == 0)
             {
-                char currentDir[1024];
                 if (pointerToArgs[1]){
-                    if(chdir(pointerToArgs[1]) == 0)
-                    {
-                        
-                        printf("success\n");
-                        getcwd(currentDir, sizeof(currentDir));
-                        setenv("PWD", currentDir, 1);
-                        printf("Current Directory: %s\n", currentDir);
-                    }
-                    else{
-                        printf("failure\n");
-                    }
+                    ChangeDirTo(pointerToArgs[1]);
                 }
                 else{
-                getcwd(currentDir, sizeof(currentDir));
-                printf("Current Directory: %s\n", currentDir);
+                    PrintCurrDir();
                 }
             }
 
@@ -127,4 +113,12 @@ int main(int argc, char*argv[])
     }
 
 
+}
+
+
+void PrintCurrDir()
+{
+    char currentDir[1024];
+    getcwd(currentDir, sizeof(currentDir));
+    printf("Current Directory: %s\n", currentDir);
 }
