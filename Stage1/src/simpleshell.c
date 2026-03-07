@@ -115,10 +115,3 @@ int main(int argc, char*argv[])
 
 }
 
-
-void PrintCurrDir()
-{
-    char currentDir[1024];
-    getcwd(currentDir, sizeof(currentDir));
-    printf("Current Directory: %s\n", currentDir);
-}
