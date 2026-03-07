@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include <unistd.h>
 
+#include "simpleshell.h"
 #define SEPARATOR " \n\t"
 #define MAX_ARGS 64
 
@@ -110,10 +111,8 @@ int main(int argc, char*argv[])
 
             else if(strcmp(pointerToArgs[0], "environ") == 0)
             {
-                int i;
-                for (i = 0; environ[i] != NULL; i++)
-                    printf("%s\n",environ[i]);
-                
+                PrintEnvironStr(); 
+                           
             }
 
             else if (strcmp(pointerToArgs[0], "pause") == 0)
