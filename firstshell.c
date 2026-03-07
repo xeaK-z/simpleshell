@@ -20,11 +20,7 @@ int main(int argc, char*argv[])
     if(argv[1]){
         pFile = fopen(argv[1], "r");
     }
-    /*
-    else{
-        fputs(prompt, stdout);
-        }*/
-
+    
     while(!feof(pFile)){
         if (pFile == stdin)
         {
@@ -85,17 +81,21 @@ int main(int argc, char*argv[])
 
             else if(strcmp(pointerToArgs[0], "cd") == 0)
             {
+                char currentDir[1024];
                 if (pointerToArgs[1]){
                     if(chdir(pointerToArgs[1]) == 0)
                     {
                         printf("success\n");
+                        getcwd(currentDir, sizeof(currentDir));
+                        printf("Current Directory: %s\n", currentDir);
                     }
                     else{
                         printf("failure\n");
                     }
                 }
                 else{
-                printf("Current Directory: %s\n", getenv("PWD"));
+                getcwd(currentDir, sizeof(currentDir));
+                printf("Current Directory: %s\n", currentDir);
                 }
             }
 
