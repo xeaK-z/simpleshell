@@ -52,6 +52,11 @@ int main(int argc, char*argv[])
                 exit(0);
             }
 
+            else if (strcmp(pointerToArgs[0], "help") == 0)
+            {
+                system("cat ../manual/readme.txt | more");
+            }
+
             else if (strcmp(pointerToArgs[0], "clr") == 0)
                 {
                     system("clear");
