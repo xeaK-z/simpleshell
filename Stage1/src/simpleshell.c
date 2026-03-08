@@ -12,14 +12,15 @@ extern char ** environ;
 int main(int argc, char*argv[])
 {
     char **pointerToArgs;
-    char buffer[1024];  // CHECK BACK 
+    char buffer[1024];  
     char * prompt = "==>";
-    FILE *pFile = stdin; 
-
-    changeShellEnviron(argv[0]);
     
-    if(argv[1]){
-        pFile = fopen(argv[1], "r");
+    // Initilization
+    FILE *pFile = stdin;  // Default the file pointer to standard input
+    changeShellEnviron(argv[0]); // Change shell environment variable to full path of the executable shell program.
+    
+    if(argv[1]){ 
+        pFile = fopen(argv[1], "r"); 
     }
     
     while(!feof(pFile)){
@@ -39,8 +40,9 @@ int main(int argc, char*argv[])
             int x = 0;
             int *numOfTokens = &x;
 
-            createTokens(buffer, args, numOfTokens); // tokens are stored in args
-    
+            createTokens(buffer, args, numOfTokens); // tokens are stored in args, numOfTokens keeps track of the number of tokens created.
+           
+            // Check for internal commands
             if(strcmp(pointerToArgs[0], "quit") == 0)
             {
                 if(!pointerToArgs[1]){ exit(0); }
@@ -83,7 +85,7 @@ int main(int argc, char*argv[])
                 else if (pointerToArgs[1])
                 {
                     char buffer[100];
-                    sprintf(buffer, "ls -al %s", pointerToArgs[1]);
+                    sprintf(buffer, "ls -al %s", pointerToArgs[1]);  // Here create the bash command to be used for listing files of a directory
                     system(buffer);
                 }
                 else{
@@ -121,7 +123,7 @@ int main(int argc, char*argv[])
                 else{ displayTooManyArgsError(); }
                 
             }
-            else{
+            else{ // Command is invalid
                 printf("%s is not a valid command. Type help to check the user manual.\n", pointerToArgs[0]);
             }
             }

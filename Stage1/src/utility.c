@@ -64,7 +64,7 @@ void createTokens(char *strToReadFrom, char**args, int*numOfTokens){
 void changeShellEnviron(char *arg)
 {
     char fullpath[1024];
-    realpath(arg, fullpath);
+    realpath(arg, fullpath); // get the absolute full path of arg and store into fullpath
     setenv("SHELL", fullpath, 1);
 }
 
