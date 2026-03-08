@@ -21,6 +21,10 @@ int main(int argc, char*argv[])
     
     if(argv[1]){ 
         pFile = fopen(argv[1], "r"); 
+
+        if(!pFile){ 
+            printf("ERROR : File %s is invalid\n", argv[1]);
+            exit(1);}
     }
     
     while(!feof(pFile)){
