@@ -21,7 +21,7 @@ int main(int argc, char*argv[])
     if(argv[1]){ 
         pFile = fopen(argv[1], "r"); 
 
-        if(!pFile){ 
+        if(!pFile){  // check if file was valid
             printf("ERROR : File %s is invalid\n", argv[1]);
             exit(1);}
     }
@@ -37,7 +37,7 @@ int main(int argc, char*argv[])
             char *args[MAX_ARGS] = {NULL}; 
             pointerToArgs = args;
               
-            if (strcmp(buffer, "\n") != 0) // if you haven't wrote anything and just pressed enter.
+            if (strcmp(buffer, "\n") != 0) // Checks if you have something written down rather than just pressing enter.
             {
                             
             int x = 0;
