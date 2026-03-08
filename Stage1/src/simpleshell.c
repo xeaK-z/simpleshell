@@ -43,14 +43,18 @@ int main(int argc, char*argv[])
     
             if(strcmp(pointerToArgs[0], "quit") == 0)
             {
-                exit(0);
+                if(!pointerToArgs[1]){ exit(0); }
+                else{ displayTooManyArgsError(); }
             }
 
             else if (strcmp(pointerToArgs[0], "help") == 0)
             {
+                if(!pointerToArgs[1]){
                 char command[1024];
                 returnCommandToDisplayHelpManual(command);                
                 system(command);
+                }
+                else{ displayTooManyArgsError(); }
             }
 
             else if (strcmp(pointerToArgs[0], "clr") == 0)
@@ -109,13 +113,16 @@ int main(int argc, char*argv[])
 
             else if(strcmp(pointerToArgs[0], "environ") == 0)
             {
-                PrintEnvironStr();                            
+                if(!pointerToArgs[1]){ PrintEnvironStr(); }
+                else{ displayTooManyArgsError(); }                        
             }
 
             else if (strcmp(pointerToArgs[0], "pause") == 0)
             {
+                if(!pointerToArgs[1]) {
                 printf("THE SHELL IS PAUSED\n");
-                getchar(); 
+                getchar(); }
+                else{ displayTooManyArgsError(); }
                 
             }
             else{
