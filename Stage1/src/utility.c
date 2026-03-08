@@ -68,7 +68,7 @@ void changeShellEnviron(char *arg)
     setenv("SHELL", fullpath, 1);
 }
 
-void *returnCommandToDisplayHelpManual(char *command)
+void returnCommandToDisplayHelpManual(char *command)
 {
     char *path = getenv("SHELL");
     sprintf(command, "cd $(dirname '%s') && cat ../manual/readme.txt | more", path);
