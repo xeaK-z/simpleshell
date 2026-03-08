@@ -54,8 +54,15 @@ int main(int argc, char*argv[])
             }
 
             else if (strcmp(pointerToArgs[0], "clr") == 0)
-                {
-                    system("clear");
+                {   
+                    if (!pointerToArgs[1])
+                    {
+                        system("clear");
+                    }
+                    else{
+                        printf("ERROR : too many arguments given\n");
+                    }
+                    
                 }
     
 
