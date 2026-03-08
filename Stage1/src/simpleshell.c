@@ -31,7 +31,7 @@ int main(int argc, char*argv[])
 
         if(fgets(buffer, 1024, pFile))
         {
-            char *args[MAX_ARGS]; 
+            char *args[MAX_ARGS] = {NULL}; 
             pointerToArgs = args;
               
             if (strcmp(buffer, "\n") != 0) // if you haven't wrote anything and just pressed enter.
@@ -98,8 +98,8 @@ int main(int argc, char*argv[])
             {
                 if (pointerToArgs[2]){
                     displayTooManyArgsError();
-                }
-
+                }      
+                
                 else if (pointerToArgs[1]){
                     ChangeDirTo(pointerToArgs[1]);
                 }
@@ -131,9 +131,4 @@ int main(int argc, char*argv[])
     
     }
 }
-
-
-
-
-
 
