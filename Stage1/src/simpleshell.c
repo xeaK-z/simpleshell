@@ -70,7 +70,10 @@ int main(int argc, char*argv[])
 
             else if (strcmp(pointerToArgs[0], "help") == 0)
             {
-                system("cat ../manual/readme.txt | more");
+                char *path = getenv("SHELL");
+                char command[1024];
+                sprintf(command, "cd $(dirname '%s') && cat ../manual/readme.txt | more", path);
+                system(command);
             }
 
             else if (strcmp(pointerToArgs[0], "clr") == 0)
