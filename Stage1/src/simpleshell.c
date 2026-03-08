@@ -122,8 +122,8 @@ int main(int argc, char*argv[])
             else if (strcmp(pointerToArgs[0], "pause") == 0)
             {
                 if(!pointerToArgs[1]) {
-                printf("THE SHELL IS PAUSED\n");
-                getchar(); }
+                getpass("Press enter to continue...");
+                 }
                 else{ displayTooManyArgsError(); }
                 
             }
