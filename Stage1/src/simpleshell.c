@@ -4,15 +4,18 @@
 #include <unistd.h>
 
 #include "simpleshell.h"
+
+#define MAX_BUFFER 1024
 #define SEPARATOR " \n\t"
 #define MAX_ARGS 64
+
 
 extern char ** environ;
 
 int main(int argc, char*argv[])
 {
     char **pointerToArgs;
-    char buffer[1024];  
+    char buffer[MAX_BUFFER];  
     
     // Initilization
     FILE *pFile = stdin;  // Default the file pointer to standard input
@@ -32,7 +35,7 @@ int main(int argc, char*argv[])
             displayPrompt();
         }
 
-        if(fgets(buffer, 1024, pFile))
+        if(fgets(buffer, MAX_BUFFER, pFile))
         {
             char *args[MAX_ARGS] = {NULL}; 
             pointerToArgs = args;
@@ -55,7 +58,7 @@ int main(int argc, char*argv[])
             else if (strcmp(pointerToArgs[0], "help") == 0)
             {
                 if(!pointerToArgs[1]){
-                char command[1024];
+                char command[MAX_BUFFER];
                 returnCommandToDisplayHelpManual(command);                
                 system(command);
                 }
@@ -72,7 +75,7 @@ int main(int argc, char*argv[])
             else if(strcmp(pointerToArgs[0], "echo") == 0 ){
                 if(pointerToArgs[1])
                 {
-                    char strcatBuffer[100] = "";
+                    char strcatBuffer[MAX_BUFFER] = "";
                     joinToken(strcatBuffer, *numOfTokens, pointerToArgs); // Joint tokens are stored in strcatBuffer
                     
                     printf("%s\n", strcatBuffer);
@@ -87,7 +90,7 @@ int main(int argc, char*argv[])
                 }
                 else if (pointerToArgs[1])
                 {
-                    char cmd[100];
+                    char cmd[MAX_BUFFER];
                     sprintf(cmd, "ls -al %s", pointerToArgs[1]);  // Here create the bash command to be used for listing files of a directory
                     system(cmd);
                 }
