@@ -63,3 +63,10 @@ void createTokens(char *strToReadFrom, char**args, int*numOfTokens){
 
     *numOfTokens = x;
 }
+
+void changeShellEnviron(char *arg)
+{
+    char fullpath[1024];
+    realpath(arg, fullpath);
+    setenv("SHELL", fullpath, 1);
+}

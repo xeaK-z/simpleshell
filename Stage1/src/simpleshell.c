@@ -15,14 +15,8 @@ int main(int argc, char*argv[])
     char buffer[1024];  // CHECK BACK 
     char * prompt = "==>";
     FILE *pFile = stdin; 
-    printf("this a test ok: %s\n", argv[0]);
-    
-    
-    //initalization
-    char fullpath[1024];
-    realpath(argv[0], fullpath);
-    printf("fullpath: %s\n", fullpath);
-    setenv("SHELL", fullpath, 1);
+        
+    changeShellEnviron(argv[0]);
     
     if(argv[1]){
         pFile = fopen(argv[1], "r");
@@ -45,24 +39,12 @@ int main(int argc, char*argv[])
                             
             printf("%s", test);
             printf("you type in %s\n", test);
-          //  char *token = strtok(buffer, SEPARATOR);
             
             int x = 0;
             int *numOfTokens = &x;
 
             createTokens(buffer, args, numOfTokens); // tokens are stored in args
-          //  args[x] = token;
-          /*
-            while(token != NULL)
-            {
-                x = x + 1;
-                printf("token is %s\n", token);
-                token = strtok(NULL, SEPARATOR);
-                args[x] = token;
-                
-            }
-                */
-
+    
             if(strcmp(pointerToArgs[0], "quit") == 0)
             {
                 exit(0);
@@ -129,7 +111,6 @@ int main(int argc, char*argv[])
 
 
 }
-
 
 
 

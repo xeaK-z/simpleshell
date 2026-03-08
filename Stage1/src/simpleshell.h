@@ -1,3 +1,4 @@
+void changeShellEnviron(char *arg);
 void PrintEnvironStr();
 void PrintCurrDir();
 void ChangeDirTo(char* arg);
