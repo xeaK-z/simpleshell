@@ -78,3 +78,12 @@ void displayTooManyArgsError()
 {
     printf("ERROR : too many arguments given\n");
 }
+
+void displayPrompt()
+{
+    char prompt[1030];
+    char currentDir[1024];
+    getcwd(currentDir, sizeof(currentDir));
+    sprintf(prompt, "%s ==>", currentDir);
+    fputs(prompt, stdout);
+}
