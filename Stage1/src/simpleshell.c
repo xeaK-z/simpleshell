@@ -60,16 +60,10 @@ int main(int argc, char*argv[])
             else if (strcmp(pointerToArgs[0], "clr") == 0)
                 {   
                     if (!pointerToArgs[1])
-                    {
-                        system("clear");
-                    }
-                    else{
-                        displayTooManyArgsError();
-                    }
-                    
+                    { system("clear"); }
+                    else{ displayTooManyArgsError(); }                    
                 }
     
-
             else if(strcmp(pointerToArgs[0], "echo") == 0 ){
                 if(pointerToArgs[1])
                 {
@@ -77,14 +71,16 @@ int main(int argc, char*argv[])
                     joinToken(strcatBuffer, *numOfTokens, pointerToArgs); // Joint tokens are stored in strcatBuffer
                     
                     printf("%s\n", strcatBuffer);
-
                 }
 
             }
 
             else if (strcmp(pointerToArgs[0], "dir") == 0)
-            {
-                if (pointerToArgs[1])
+            {   
+                if (pointerToArgs[2]){
+                    displayTooManyArgsError();
+                }
+                else if (pointerToArgs[1])
                 {
                     char buffer[100];
                     sprintf(buffer, "ls -al %s", pointerToArgs[1]);
