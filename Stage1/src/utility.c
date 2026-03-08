@@ -55,7 +55,6 @@ void createTokens(char *strToReadFrom, char**args, int*numOfTokens){
     while(token != NULL)
     {
         x = x + 1;
-        printf("token is %s\n", token);
         token = strtok(NULL, SEPARATOR);
         args[x] = token;
         
@@ -69,4 +68,10 @@ void changeShellEnviron(char *arg)
     char fullpath[1024];
     realpath(arg, fullpath);
     setenv("SHELL", fullpath, 1);
+}
+
+void *returnCommandToDisplayHelpManual(char *command)
+{
+    char *path = getenv("SHELL");
+    sprintf(command, "cd $(dirname '%s') && cat ../manual/readme.txt | more", path);
 }

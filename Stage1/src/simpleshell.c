@@ -15,7 +15,7 @@ int main(int argc, char*argv[])
     char buffer[1024];  // CHECK BACK 
     char * prompt = "==>";
     FILE *pFile = stdin; 
-        
+
     changeShellEnviron(argv[0]);
     
     if(argv[1]){
@@ -30,16 +30,12 @@ int main(int argc, char*argv[])
 
         if(fgets(buffer, 1024, pFile))
         {
-            char *args[MAX_ARGS]; // need a better name
+            char *args[MAX_ARGS]; 
             pointerToArgs = args;
-            
-            char *test = strdup(buffer);
+              
             if (strcmp(buffer, "\n") != 0) // if you haven't wrote anything and just pressed enter.
             {
                             
-            printf("%s", test);
-            printf("you type in %s\n", test);
-            
             int x = 0;
             int *numOfTokens = &x;
 
@@ -52,9 +48,8 @@ int main(int argc, char*argv[])
 
             else if (strcmp(pointerToArgs[0], "help") == 0)
             {
-                char *path = getenv("SHELL");
                 char command[1024];
-                sprintf(command, "cd $(dirname '%s') && cat ../manual/readme.txt | more", path);
+                returnCommandToDisplayHelpManual(command);                
                 system(command);
             }
 
@@ -111,6 +106,8 @@ int main(int argc, char*argv[])
 
 
 }
+
+
 
 
 
