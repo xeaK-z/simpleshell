@@ -13,7 +13,8 @@ int main(int argc, char*argv[])
 {
     char **pointerToArgs;
     char buffer[1024];  
-    char * prompt = "==>";
+    char prompt[1200];
+    char currentDir[1024];
     
     // Initilization
     FILE *pFile = stdin;  // Default the file pointer to standard input
@@ -30,6 +31,8 @@ int main(int argc, char*argv[])
     while(!feof(pFile)){
         if (pFile == stdin)
         {
+            getcwd(currentDir, sizeof(currentDir));
+            sprintf(prompt, "%s ==>", currentDir);
             fputs(prompt, stdout);
         }
 
