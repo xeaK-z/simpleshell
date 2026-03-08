@@ -87,9 +87,14 @@ int main(int argc, char*argv[])
 
             else if(strcmp(pointerToArgs[0], "cd") == 0)
             {
-                if (pointerToArgs[1]){
+                if (pointerToArgs[2]){
+                    printf("ERROR : too many arguments given\n");
+                }
+
+                else if (pointerToArgs[1]){
                     ChangeDirTo(pointerToArgs[1]);
                 }
+                
                 else{
                     PrintCurrDir();
                 }
