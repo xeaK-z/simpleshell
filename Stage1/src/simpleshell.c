@@ -88,9 +88,9 @@ int main(int argc, char*argv[])
                 }
                 else if (pointerToArgs[1])
                 {
-                    char buffer[100];
-                    sprintf(buffer, "ls -al %s", pointerToArgs[1]);  // Here create the bash command to be used for listing files of a directory
-                    system(buffer);
+                    char cmd[100];
+                    sprintf(cmd, "ls -al %s", pointerToArgs[1]);  // Here create the bash command to be used for listing files of a directory
+                    system(cmd);
                 }
                 else{
                     system("ls -al");
