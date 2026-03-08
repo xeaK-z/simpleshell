@@ -15,7 +15,15 @@ int main(int argc, char*argv[])
     char buffer[1024];  // CHECK BACK 
     char * prompt = "==>";
     FILE *pFile = stdin; 
-
+    printf("this a test ok: %s\n", argv[0]);
+    
+    
+    //initalization
+    char fullpath[1024];
+    realpath(argv[0], fullpath);
+    printf("fullpath: %s\n", fullpath);
+    setenv("SHELL", fullpath, 1);
+    
     if(argv[1]){
         pFile = fopen(argv[1], "r");
     }
@@ -75,7 +83,7 @@ int main(int argc, char*argv[])
                 if(pointerToArgs[1])
                 {
                     char strcatBuffer[100] = "";
-                    joinToken(strcatBuffer, *numOfTokens, pointerToArgs);
+                    joinToken(strcatBuffer, *numOfTokens, pointerToArgs); // Joint tokens are stored in strcatBuffer
                     
                     printf("%s\n", strcatBuffer);
 
