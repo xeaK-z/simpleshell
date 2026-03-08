@@ -99,6 +99,9 @@ int main(int argc, char*argv[])
                 getchar(); 
                 
             }
+            else{
+                printf("%s is not a valid command. Type help to check the user manual.\n", pointerToArgs[0]);
+            }
             }
         }
     
