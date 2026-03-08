@@ -5,6 +5,7 @@
 #include "simpleshell.h"
 
 #define SEPARATOR " \n\t"
+#define MAX_BUFFER 1024
 
 extern char ** environ;
 
@@ -86,4 +87,91 @@ void displayPrompt()
     getcwd(currentDir, sizeof(currentDir));
     sprintf(prompt, "%s ==>", currentDir);
     fputs(prompt, stdout);
+}
+
+void executeInternalCommand(char **pointerToArgs, int *numOfTokens)
+{
+    if(strcmp(pointerToArgs[0], "quit") == 0)
+            {
+                if(!pointerToArgs[1]){ exit(0); }
+                else{ displayTooManyArgsError(); }
+            }
+
+            else if (strcmp(pointerToArgs[0], "help") == 0)
+            {
+                if(!pointerToArgs[1]){
+                char command[MAX_BUFFER];
+                returnCommandToDisplayHelpManual(command);                
+                system(command);
+                }
+                else{ displayTooManyArgsError(); }
+            }
+
+            else if (strcmp(pointerToArgs[0], "clr") == 0)
+                {   
+                    if (!pointerToArgs[1])
+                    { system("clear"); }
+                    else{ displayTooManyArgsError(); }                    
+                }
+    
+            else if(strcmp(pointerToArgs[0], "echo") == 0 ){
+                if(pointerToArgs[1])
+                {
+                    char strcatBuffer[MAX_BUFFER] = "";
+                    joinToken(strcatBuffer, *numOfTokens, pointerToArgs); // Joint tokens are stored in strcatBuffer
+                    
+                    printf("%s\n", strcatBuffer);
+                }
+
+            }
+
+            else if (strcmp(pointerToArgs[0], "dir") == 0)
+            {   
+                if (pointerToArgs[2]){
+                    displayTooManyArgsError();
+                }
+                else if (pointerToArgs[1])
+                {
+                    char cmd[MAX_BUFFER];
+                    sprintf(cmd, "ls -al %s", pointerToArgs[1]);  // Here create the bash command to be used for listing files of a directory
+                    system(cmd);
+                }
+                else{
+                    system("ls -al");
+                }
+                
+            }
+
+            else if(strcmp(pointerToArgs[0], "cd") == 0)
+            {
+                if (pointerToArgs[2]){
+                    displayTooManyArgsError();
+                }      
+                
+                else if (pointerToArgs[1]){
+                    ChangeDirTo(pointerToArgs[1]);
+                }
+                
+                else{
+                    PrintCurrDir();
+                }
+            }
+
+            else if(strcmp(pointerToArgs[0], "environ") == 0)
+            {
+                if(!pointerToArgs[1]){ PrintEnvironStr(); }
+                else{ displayTooManyArgsError(); }                        
+            }
+
+            else if (strcmp(pointerToArgs[0], "pause") == 0)
+            {
+                if(!pointerToArgs[1]) {
+                getpass("Press enter to continue...");
+                 }
+                else{ displayTooManyArgsError(); }
+                
+            }
+            else{ // Command is invalid
+                printf("%s is not a valid command. Type help to check the user manual.\n", pointerToArgs[0]);
+            }
 }
