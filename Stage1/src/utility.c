@@ -37,13 +37,11 @@ void ChangeDirTo(char*arg)
     char currentDir[1024];
     if(chdir(arg) == 0)
     {        
-        printf("success\n");
         getcwd(currentDir, sizeof(currentDir));
         setenv("PWD", currentDir, 1);
-        printf("Current Directory: %s\n", currentDir);
     }
     else{
-        printf("failure\n");
+        printf("The directory '%s' does not exist!\n", arg);
     }
 }
 
