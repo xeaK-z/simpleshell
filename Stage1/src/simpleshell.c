@@ -60,7 +60,7 @@ int main(int argc, char*argv[])
                         system("clear");
                     }
                     else{
-                        printf("ERROR : too many arguments given\n");
+                        displayTooManyArgsError();
                     }
                     
                 }
@@ -95,7 +95,7 @@ int main(int argc, char*argv[])
             else if(strcmp(pointerToArgs[0], "cd") == 0)
             {
                 if (pointerToArgs[2]){
-                    printf("ERROR : too many arguments given\n");
+                    displayTooManyArgsError();
                 }
 
                 else if (pointerToArgs[1]){
@@ -125,9 +125,8 @@ int main(int argc, char*argv[])
         }
     
     }
-
-
 }
+
 
 
 

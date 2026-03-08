@@ -75,3 +75,8 @@ void *returnCommandToDisplayHelpManual(char *command)
     char *path = getenv("SHELL");
     sprintf(command, "cd $(dirname '%s') && cat ../manual/readme.txt | more", path);
 }
+
+void displayTooManyArgsError()
+{
+    printf("ERROR : too many arguments given\n");
+}
