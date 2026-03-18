@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include <unistd.h>
 #include "simpleshell.h"
+#include <sys/wait.h>
 
 #define SEPARATOR " \n\t"
 #define MAX_BUFFER 1024
@@ -171,7 +172,21 @@ void executeInternalCommand(char **pointerToArgs, int *numOfTokens)
                 else{ displayTooManyArgsError(); }
                 
             }
-            else{ // Command is invalid
-                printf("%s is not a valid command. Type help to check the user manual.\n", pointerToArgs[0]);
+            else{ // Command is external
+                pid_t pid = fork();
+
+                if (pid == 0){
+                    char *args[] = {pointerToArgs[0], NULL};
+                    execvp(pointerToArgs[0], args);
+                    printf("%s is an invalid command. \n", pointerToArgs[0]);
+                    exit(1);
+                    
+                }
+
+                else if (pid > 1){
+                    wait(NULL);                    
+                }
+                
+                
             }
 }
