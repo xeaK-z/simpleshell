@@ -173,18 +173,28 @@ void executeInternalCommand(char **pointerToArgs, int *numOfTokens)
                 
             }
             else{ // Command is external
+                   
                 pid_t pid = fork();
 
                 if (pid == 0){
+                   // char *args[] = {"timeout", "5", "sleep", "10", NULL};
                     char *args[] = {pointerToArgs[0], NULL};
                     execvp(pointerToArgs[0], args);
+                   // ..execvp("timeout", args);
                     printf("%s is an invalid command. \n", pointerToArgs[0]);
-                    exit(1);
-                    
+                    exit(1);              
                 }
 
                 else if (pid > 1){
-                    wait(NULL);                    
+                    if (strcmp(pointerToArgs[*numOfTokens - 1], "&") != 0)
+                {
+                    waitpid(pid ,NULL, 0);
+                }      
+                else{
+                    sleep(1);
+                }
+
+
                 }
                 
                 
