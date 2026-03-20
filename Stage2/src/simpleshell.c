@@ -37,6 +37,9 @@ int main(int argc, char*argv[])
 
         if(fgets(buffer, MAX_BUFFER, pFile))
         {
+            // Init
+            int INPUT_REDIRECTION = 0;
+
             char *args[MAX_ARGS] = {NULL}; 
             pointerToArgs = args;
               
@@ -46,6 +49,14 @@ int main(int argc, char*argv[])
             int *numOfTokens = &x;
 
             createTokens(buffer, args, numOfTokens); // tokens are stored in args, numOfTokens keeps track of the number of tokens created.
+            
+            for(int z = 0; z < *numOfTokens; ++z){
+                if(strcmp(args[z], "<") == 0){
+                   // printf("found a <\n");
+                    INPUT_REDIRECTION = 1;
+                }
+            }
+            printf("this the input redirection: %d\n", INPUT_REDIRECTION);
             executeInternalCommand(pointerToArgs, numOfTokens);
            
             }
