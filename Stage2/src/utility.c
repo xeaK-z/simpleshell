@@ -7,12 +7,21 @@
 
 #define SEPARATOR " \n\t"
 #define MAX_BUFFER 1024
+#define MAX_ARGS 64
 
 extern char ** environ;
 
-char *joinToken(char *strcatBuffer, int x, char **pointerToArgs)
+char *joinToken(char *strcatBuffer, int x, char **pointerToArgs, int readingFromFile)
 {
-    for(int i = 1; i < x; ++i)
+    int i;
+    if(readingFromFile == 1)
+    {
+        i = 0;
+    }
+    else{
+        i = 1;
+    }
+    for(; i < x; ++i)
 {
         strcat(strcatBuffer, pointerToArgs[i]);
         strcat(strcatBuffer, " ");
@@ -90,7 +99,7 @@ void displayPrompt()
     fputs(prompt, stdout);
 }
 
-void executeInternalCommand(char **pointerToArgs, int *numOfTokens)
+void executeInternalCommand(char **pointerToArgs, int *numOfTokens, int INPUT_REDIRECTION, int INPUT_OPERAND_POSITION)
 {
     if(strcmp(pointerToArgs[0], "quit") == 0)
             {
@@ -116,14 +125,40 @@ void executeInternalCommand(char **pointerToArgs, int *numOfTokens)
                 }
     
             else if(strcmp(pointerToArgs[0], "echo") == 0 ){
+                int readingFromFile;
+                if (INPUT_REDIRECTION == 1){
+                // Solution for I/O redirection
+                char *file_name = pointerToArgs[2];
+                char buffer[MAX_BUFFER];
+                // read the file;
+                int readingFromFile = 1;
+                                
+                FILE *pFile = fopen(file_name, "r");
+                char *tokens[MAX_ARGS] = {NULL}; 
+                int x = 0;
+                int *numOfT = &x;
+                  while(!feof(pFile)){
+                    if(fgets(buffer, MAX_BUFFER, pFile)){
+                        createTokens(buffer, tokens, numOfT);
+                    }
+
+                  }
+ 
+                char strCatBuffer2[MAX_BUFFER] = "";
+                joinToken(strCatBuffer2, *numOfT, tokens, readingFromFile);
+                printf("%s\n", strCatBuffer2);
+
+                }
+                else{
                 if(pointerToArgs[1])
                 {
+                    readingFromFile = 0;
                     char strcatBuffer[MAX_BUFFER] = "";
-                    joinToken(strcatBuffer, *numOfTokens, pointerToArgs); // Joint tokens are stored in strcatBuffer
+                    joinToken(strcatBuffer, *numOfTokens, pointerToArgs, readingFromFile); // Joint tokens are stored in strcatBuffer
                     
                     printf("%s\n", strcatBuffer);
                 }
-
+                }
             }
 
             else if (strcmp(pointerToArgs[0], "dir") == 0)
