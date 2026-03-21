@@ -121,12 +121,33 @@ void executeInternalCommand(char **pointerToArgs, int *numOfTokens, Redirection 
             }
 
             else if (strcmp(pointerToArgs[0], "help") == 0)
-            {
-                if(!pointerToArgs[1]){
+            {  
+                if(redirection.INPUT_REDIRECTION_FLAG == 1 || redirection.OUTPUT_REDIRECTION_FLAG == 1){
+
+                    pid_t pid = fork();
+
+                    if (pid == 0){ // child process              
+                    IfFlagOnChangeSTDOutToFile(redirection, pointerToArgs);
+                    char command[MAX_BUFFER];
+                    returnCommandToDisplayHelpManual(command);                
+                    system(command);
+                    exit(0);
+                                   
+                   }
+                
+
+                else if (pid > 1){ // parent process
+                    waitpid(pid ,NULL, 0);
+        
+                }
+                }
+
+                else if(!pointerToArgs[1]){
                 char command[MAX_BUFFER];
                 returnCommandToDisplayHelpManual(command);                
                 system(command);
                 }
+                
                 else{ displayTooManyArgsError(); }
             }
 
@@ -162,7 +183,7 @@ void executeInternalCommand(char **pointerToArgs, int *numOfTokens, Redirection 
                         }
                         }
                         IfFlagOnChangeSTDOutToFile(redirection, pointerToArgs);
-
+                        
                         char strCatBuffer2[MAX_BUFFER] = "";
                         if (redirection.INPUT_REDIRECTION_FLAG == 1)
                         {
