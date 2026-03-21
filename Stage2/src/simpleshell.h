@@ -7,4 +7,4 @@ char *joinToken(char *strcatBuffer, int x, char **pointerToArgs, int readingFrom
 void returnCommandToDisplayHelpManual(char *command);
 void displayTooManyArgsError();
 void displayPrompt();
-void executeInternalCommand(char **pointerToArgs, int *numOfTokens, int INPUT_REDIRECTION, int INPUT_OPERAND_POSITION);
+void executeInternalCommand(char **pointerToArgs, int *numOfTokens, int INPUT_REDIRECTION, int INPUT_OPERAND_POSITION, int OUTPUT_REDIRECTION, int OUTPUT_OPERAND_POSITION);

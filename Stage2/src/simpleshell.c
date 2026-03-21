@@ -41,6 +41,7 @@ int main(int argc, char*argv[])
             int INPUT_REDIRECTION = 0;
             int OUTPUT_REDIRECTION = 0;
             int INPUT_OPERAND_POSITION;
+            int OUTPUT_OPERAND_POSITION;
 
             char *args[MAX_ARGS] = {NULL}; 
             pointerToArgs = args;
@@ -61,11 +62,12 @@ int main(int argc, char*argv[])
                 else if (strcmp(args[z], ">") == 0){
                 //    printf("found a <\n");
                     OUTPUT_REDIRECTION = 1;
+                    OUTPUT_OPERAND_POSITION = z + 1;
                 }
             }
 
             printf("OUTPUT REDIRECTION IS %d\n", OUTPUT_REDIRECTION);
-            executeInternalCommand(pointerToArgs, numOfTokens, INPUT_REDIRECTION, INPUT_OPERAND_POSITION);
+            executeInternalCommand(pointerToArgs, numOfTokens, INPUT_REDIRECTION, INPUT_OPERAND_POSITION, OUTPUT_REDIRECTION, OUTPUT_OPERAND_POSITION);
            
             }
         }

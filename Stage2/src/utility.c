@@ -155,6 +155,10 @@ void executeInternalCommand(char **pointerToArgs, int *numOfTokens, int INPUT_RE
 
                         }
                         }
+                        if (OUTPUT_REDIRECTION == 1)
+                        {
+                            freopen(pointerToArgs[OUTPUT_OPERAND_POSITION], "w", stdout);
+                        }
 
                         char strCatBuffer2[MAX_BUFFER] = "";
                         if (INPUT_REDIRECTION == 1)
