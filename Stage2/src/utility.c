@@ -125,9 +125,64 @@ void executeInternalCommand(char **pointerToArgs, int *numOfTokens, int INPUT_RE
                 }
     
             else if(strcmp(pointerToArgs[0], "echo") == 0 ){
-                int readingFromFile;
-                if (INPUT_REDIRECTION == 1){
-                // Solution for I/O redirection
+                int readingFromFile = 0 ;
+
+                /*
+                if (OUTPUT_REDIRECTION == 1)
+                {
+                    freopen(pointerToArgs[OUTPUT_OPERAND_POSITION], "w", stdout);
+                }
+                    */
+
+                if (INPUT_REDIRECTION == 1 || OUTPUT_REDIRECTION == 1){
+                    // New solution
+                    pid_t pid = fork();
+
+                    if (pid == 0){ // child process
+                        char buffer[MAX_BUFFER];
+                        char *tokens[MAX_ARGS] = {NULL}; 
+                        int x = 0;
+                        int *numOfT = &x;
+
+                        if (INPUT_REDIRECTION == 1){
+                            freopen(pointerToArgs[INPUT_OPERAND_POSITION], "r", stdin);
+                            readingFromFile = 1;
+
+                            while(!feof(stdin)){
+                            if(fgets(buffer, MAX_BUFFER, stdin)){
+                                createTokens(buffer, tokens, numOfT);
+                            }
+
+                        }
+                        }
+
+                        char strCatBuffer2[MAX_BUFFER] = "";
+                        if (INPUT_REDIRECTION == 1)
+                        {
+                            
+                            joinToken(strCatBuffer2, *numOfT, tokens, readingFromFile);
+                            
+                        }
+                        else{
+                            joinToken(strCatBuffer2, *numOfTokens, pointerToArgs, readingFromFile);
+                        }
+                        
+                        printf("%s\n", strCatBuffer2);
+                        exit(0);
+                        
+
+                    }
+
+                    else if (pid > 1){ // parent process
+                        if (strcmp(pointerToArgs[*numOfTokens - 1], "&") != 0)
+                    {
+                        waitpid(pid ,NULL, 0);
+                    }    
+                    }
+
+
+                // Old Solution for Input redirection
+                /*
                 char *file_name = pointerToArgs[2];
                 char buffer[MAX_BUFFER];
                 // read the file;
@@ -147,7 +202,7 @@ void executeInternalCommand(char **pointerToArgs, int *numOfTokens, int INPUT_RE
                 char strCatBuffer2[MAX_BUFFER] = "";
                 joinToken(strCatBuffer2, *numOfT, tokens, readingFromFile);
                 printf("%s\n", strCatBuffer2);
-
+                  */
 
                 }
                 else{
