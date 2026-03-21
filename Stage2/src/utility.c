@@ -211,16 +211,23 @@ void executeInternalCommand(char **pointerToArgs, int *numOfTokens, int INPUT_RE
                    
                 pid_t pid = fork();
 
-                if (pid == 0){
-                   // char *args[] = {"timeout", "5", "sleep", "10", NULL};
+                if (pid == 0){ // child process
+                    if (INPUT_REDIRECTION == 1){
+                        freopen(pointerToArgs[INPUT_OPERAND_POSITION], "r", stdin);
+                        char *args[] = {pointerToArgs[0], NULL};
+                        execvp(pointerToArgs[0], args);
+                    }
+                   
+                    else{
                     char *args[] = {pointerToArgs[0], NULL};
                     execvp(pointerToArgs[0], args);
                    // ..execvp("timeout", args);
                     printf("%s is an invalid command. \n", pointerToArgs[0]);
-                    exit(1);              
+                    exit(1);
+                    }              
                 }
 
-                else if (pid > 1){
+                else if (pid > 1){ // parent process
                     if (strcmp(pointerToArgs[*numOfTokens - 1], "&") != 0)
                 {
                     waitpid(pid ,NULL, 0);
