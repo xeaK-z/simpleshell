@@ -148,6 +148,7 @@ void executeInternalCommand(char **pointerToArgs, int *numOfTokens, int INPUT_RE
                 joinToken(strCatBuffer2, *numOfT, tokens, readingFromFile);
                 printf("%s\n", strCatBuffer2);
 
+
                 }
                 else{
                 if(pointerToArgs[1])
@@ -214,17 +215,15 @@ void executeInternalCommand(char **pointerToArgs, int *numOfTokens, int INPUT_RE
                 if (pid == 0){ // child process
                     if (INPUT_REDIRECTION == 1){
                         freopen(pointerToArgs[INPUT_OPERAND_POSITION], "r", stdin);
-                        char *args[] = {pointerToArgs[0], NULL};
-                        execvp(pointerToArgs[0], args);
                     }
-                   
-                    else{
+                    
+                    
                     char *args[] = {pointerToArgs[0], NULL};
                     execvp(pointerToArgs[0], args);
                    // ..execvp("timeout", args);
                     printf("%s is an invalid command. \n", pointerToArgs[0]);
                     exit(1);
-                    }              
+                                  
                 }
 
                 else if (pid > 1){ // parent process
