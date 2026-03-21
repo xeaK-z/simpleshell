@@ -12,11 +12,22 @@
 
 extern char ** environ;
 
+/*
+struct Redirection{
+
+    int INPUT_REDIRECTION_FLAG;
+    int OUTPUT_REDIRECTION_FLAG;
+    int INPUT_OPERAND_POSITION;
+    int OUTPUT_OPERAND_POSITION;
+
+};
+
+typedef struct Redirection Redirection;
+*/
 int main(int argc, char*argv[])
 {
     char **pointerToArgs;
     char buffer[MAX_BUFFER];  
-    
     // Initilization
     FILE *pFile = stdin;  // Default the file pointer to standard input
     changeShellEnviron(argv[0]); // Change shell environment variable to full path of the executable shell program.
@@ -38,10 +49,16 @@ int main(int argc, char*argv[])
         if(fgets(buffer, MAX_BUFFER, pFile))
         {
             // Init
-            int INPUT_REDIRECTION = 0;
-            int OUTPUT_REDIRECTION = 0;
-            int INPUT_OPERAND_POSITION;
-            int OUTPUT_OPERAND_POSITION;
+            Redirection redirection;
+         //   int INPUT_REDIRECTION = 0;
+          //  int OUTPUT_REDIRECTION = 0;
+         //   int INPUT_OPERAND_POSITION;
+          //  int OUTPUT_OPERAND_POSITION;
+
+            redirection.INPUT_REDIRECTION_FLAG = 0;
+            redirection.OUTPUT_REDIRECTION_FLAG = 0;
+            
+         //   printf("check ok input: %d  output : %d", redirection.INPUT_REDIRECTION_FLAG, redirection.OUTPUT_REDIRECTION_FLAG);
 
             char *args[MAX_ARGS] = {NULL}; 
             pointerToArgs = args;
@@ -55,22 +72,21 @@ int main(int argc, char*argv[])
             
             for(int z = 0; z < *numOfTokens; ++z){
                 if(strcmp(args[z], "<") == 0){
-                   // printf("found a <\n");
-                    INPUT_REDIRECTION = 1;
-                    INPUT_OPERAND_POSITION = z+1;
+                    redirection.INPUT_REDIRECTION_FLAG = 1;
+                    redirection.INPUT_OPERAND_POSITION = z+1;
                 }
                 else if (strcmp(args[z], ">") == 0){
-                //    printf("found a <\n");
-                    OUTPUT_REDIRECTION = 1;
-                    OUTPUT_OPERAND_POSITION = z + 1;
+                    redirection.OUTPUT_REDIRECTION_FLAG = 1;
+                    redirection.OUTPUT_OPERAND_POSITION = z+1;
                 }
             }
 
-            printf("OUTPUT REDIRECTION IS %d\n", OUTPUT_REDIRECTION);
-            executeInternalCommand(pointerToArgs, numOfTokens, INPUT_REDIRECTION, INPUT_OPERAND_POSITION, OUTPUT_REDIRECTION, OUTPUT_OPERAND_POSITION);
+            executeInternalCommand(pointerToArgs, numOfTokens, redirection);
            
             }
         }
     
     }
 }
+
+

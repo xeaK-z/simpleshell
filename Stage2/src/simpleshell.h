@@ -1,3 +1,19 @@
+#ifndef SIMPLESHELL_H
+#define SIMPLE_H
+
+struct Redirection{
+
+    int INPUT_REDIRECTION_FLAG;
+    int OUTPUT_REDIRECTION_FLAG;
+    int INPUT_OPERAND_POSITION;
+    int OUTPUT_OPERAND_POSITION;
+
+};
+
+typedef struct Redirection Redirection;
+
+#endif
+
 void changeShellEnviron(char *arg);
 void PrintEnvironStr();
 void PrintCurrDir();
@@ -7,4 +23,5 @@ char *joinToken(char *strcatBuffer, int x, char **pointerToArgs, int readingFrom
 void returnCommandToDisplayHelpManual(char *command);
 void displayTooManyArgsError();
 void displayPrompt();
-void executeInternalCommand(char **pointerToArgs, int *numOfTokens, int INPUT_REDIRECTION, int INPUT_OPERAND_POSITION, int OUTPUT_REDIRECTION, int OUTPUT_OPERAND_POSITION);
+void executeInternalCommand(char **pointerToArgs, int *numOfTokens, Redirection redirection);
+

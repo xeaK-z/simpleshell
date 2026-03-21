@@ -99,8 +99,8 @@ void displayPrompt()
     fputs(prompt, stdout);
 }
 
-void executeInternalCommand(char **pointerToArgs, int *numOfTokens, int INPUT_REDIRECTION, int INPUT_OPERAND_POSITION, int OUTPUT_REDIRECTION, int OUTPUT_OPERAND_POSITION)
-{
+void executeInternalCommand(char **pointerToArgs, int *numOfTokens, Redirection redirection)
+{   
     if(strcmp(pointerToArgs[0], "quit") == 0)
             {
                 if(!pointerToArgs[1]){ exit(0); }
@@ -127,14 +127,8 @@ void executeInternalCommand(char **pointerToArgs, int *numOfTokens, int INPUT_RE
             else if(strcmp(pointerToArgs[0], "echo") == 0 ){
                 int readingFromFile = 0 ;
 
-                /*
-                if (OUTPUT_REDIRECTION == 1)
-                {
-                    freopen(pointerToArgs[OUTPUT_OPERAND_POSITION], "w", stdout);
-                }
-                    */
-
-                if (INPUT_REDIRECTION == 1 || OUTPUT_REDIRECTION == 1){
+            
+                if (redirection.INPUT_REDIRECTION_FLAG == 1 || redirection.OUTPUT_REDIRECTION_FLAG == 1){
                     // New solution
                     pid_t pid = fork();
 
@@ -144,8 +138,8 @@ void executeInternalCommand(char **pointerToArgs, int *numOfTokens, int INPUT_RE
                         int x = 0;
                         int *numOfT = &x;
 
-                        if (INPUT_REDIRECTION == 1){
-                            freopen(pointerToArgs[INPUT_OPERAND_POSITION], "r", stdin);
+                        if (redirection.INPUT_REDIRECTION_FLAG == 1){
+                            freopen(pointerToArgs[redirection.INPUT_OPERAND_POSITION], "r", stdin);
                             readingFromFile = 1;
 
                             while(!feof(stdin)){
@@ -155,13 +149,13 @@ void executeInternalCommand(char **pointerToArgs, int *numOfTokens, int INPUT_RE
 
                         }
                         }
-                        if (OUTPUT_REDIRECTION == 1)
+                        if (redirection.OUTPUT_REDIRECTION_FLAG == 1)
                         {
-                            freopen(pointerToArgs[OUTPUT_OPERAND_POSITION], "w", stdout);
+                            freopen(pointerToArgs[redirection.OUTPUT_OPERAND_POSITION], "w", stdout);
                         }
 
                         char strCatBuffer2[MAX_BUFFER] = "";
-                        if (INPUT_REDIRECTION == 1)
+                        if (redirection.INPUT_REDIRECTION_FLAG == 1)
                         {
                             
                             joinToken(strCatBuffer2, *numOfT, tokens, readingFromFile);
@@ -183,31 +177,6 @@ void executeInternalCommand(char **pointerToArgs, int *numOfTokens, int INPUT_RE
                         waitpid(pid ,NULL, 0);
                     }    
                     }
-
-
-                // Old Solution for Input redirection
-                /*
-                char *file_name = pointerToArgs[2];
-                char buffer[MAX_BUFFER];
-                // read the file;
-                int readingFromFile = 1;
-                                
-                FILE *pFile = fopen(file_name, "r");
-                char *tokens[MAX_ARGS] = {NULL}; 
-                int x = 0;
-                int *numOfT = &x;
-                  while(!feof(pFile)){
-                    if(fgets(buffer, MAX_BUFFER, pFile)){
-                        createTokens(buffer, tokens, numOfT);
-                    }
-
-                  }
- 
-                char strCatBuffer2[MAX_BUFFER] = "";
-                joinToken(strCatBuffer2, *numOfT, tokens, readingFromFile);
-                printf("%s\n", strCatBuffer2);
-                  */
-
                 }
                 else{
                 if(pointerToArgs[1])
@@ -272,13 +241,13 @@ void executeInternalCommand(char **pointerToArgs, int *numOfTokens, int INPUT_RE
                 pid_t pid = fork();
 
                 if (pid == 0){ // child process
-                    if (INPUT_REDIRECTION == 1){
-                        freopen(pointerToArgs[INPUT_OPERAND_POSITION], "r", stdin);
+                    if (redirection.INPUT_REDIRECTION_FLAG == 1){
+                        freopen(pointerToArgs[redirection.INPUT_OPERAND_POSITION], "r", stdin);
                     }
                     
-                    if (OUTPUT_REDIRECTION == 1)
+                    if (redirection.OUTPUT_REDIRECTION_FLAG == 1)
                     {
-                        freopen(pointerToArgs[OUTPUT_OPERAND_POSITION], "w", stdout);
+                        freopen(pointerToArgs[redirection.OUTPUT_OPERAND_POSITION], "w", stdout);
                     }
                     
                     char *args[] = {pointerToArgs[0], NULL};
