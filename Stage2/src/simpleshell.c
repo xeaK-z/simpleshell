@@ -12,18 +12,6 @@
 
 extern char ** environ;
 
-/*
-struct Redirection{
-
-    int INPUT_REDIRECTION_FLAG;
-    int OUTPUT_REDIRECTION_FLAG;
-    int INPUT_OPERAND_POSITION;
-    int OUTPUT_OPERAND_POSITION;
-
-};
-
-typedef struct Redirection Redirection;
-*/
 int main(int argc, char*argv[])
 {
     char **pointerToArgs;
@@ -50,16 +38,10 @@ int main(int argc, char*argv[])
         {
             // Init
             Redirection redirection;
-         //   int INPUT_REDIRECTION = 0;
-          //  int OUTPUT_REDIRECTION = 0;
-         //   int INPUT_OPERAND_POSITION;
-          //  int OUTPUT_OPERAND_POSITION;
-
+         
             redirection.INPUT_REDIRECTION_FLAG = 0;
             redirection.OUTPUT_REDIRECTION_FLAG = 0;
             
-         //   printf("check ok input: %d  output : %d", redirection.INPUT_REDIRECTION_FLAG, redirection.OUTPUT_REDIRECTION_FLAG);
-
             char *args[MAX_ARGS] = {NULL}; 
             pointerToArgs = args;
               
