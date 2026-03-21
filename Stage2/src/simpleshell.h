@@ -24,4 +24,6 @@ void returnCommandToDisplayHelpManual(char *command);
 void displayTooManyArgsError();
 void displayPrompt();
 void executeInternalCommand(char **pointerToArgs, int *numOfTokens, Redirection redirection);
+void IfFlagOnChangeSTDOutToFile(Redirection redirection, char **pointerToArgs);
+void IfFlagOnChangeSTDInToFile(Redirection redirection, char **pointerToArgs);
 

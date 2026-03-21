@@ -99,6 +99,19 @@ void displayPrompt()
     fputs(prompt, stdout);
 }
 
+void IfFlagOnChangeSTDOutToFile(Redirection redirection, char **pointerToArgs){
+    if (redirection.OUTPUT_REDIRECTION_FLAG == 1)
+    {
+        freopen(pointerToArgs[redirection.OUTPUT_OPERAND_POSITION], "w", stdout);
+    }
+}
+
+void IfFlagOnChangeSTDInToFile(Redirection redirection, char **pointerToArgs){
+    if (redirection.INPUT_REDIRECTION_FLAG == 1){
+        freopen(pointerToArgs[redirection.INPUT_OPERAND_POSITION], "r", stdin);
+    }
+}
+
 void executeInternalCommand(char **pointerToArgs, int *numOfTokens, Redirection redirection)
 {   
     if(strcmp(pointerToArgs[0], "quit") == 0)
@@ -127,7 +140,6 @@ void executeInternalCommand(char **pointerToArgs, int *numOfTokens, Redirection 
             else if(strcmp(pointerToArgs[0], "echo") == 0 ){
                 int readingFromFile = 0 ;
 
-            
                 if (redirection.INPUT_REDIRECTION_FLAG == 1 || redirection.OUTPUT_REDIRECTION_FLAG == 1){
                     // New solution
                     pid_t pid = fork();
@@ -149,10 +161,7 @@ void executeInternalCommand(char **pointerToArgs, int *numOfTokens, Redirection 
 
                         }
                         }
-                        if (redirection.OUTPUT_REDIRECTION_FLAG == 1)
-                        {
-                            freopen(pointerToArgs[redirection.OUTPUT_OPERAND_POSITION], "w", stdout);
-                        }
+                        IfFlagOnChangeSTDOutToFile(redirection, pointerToArgs);
 
                         char strCatBuffer2[MAX_BUFFER] = "";
                         if (redirection.INPUT_REDIRECTION_FLAG == 1)
@@ -241,14 +250,8 @@ void executeInternalCommand(char **pointerToArgs, int *numOfTokens, Redirection 
                 pid_t pid = fork();
 
                 if (pid == 0){ // child process
-                    if (redirection.INPUT_REDIRECTION_FLAG == 1){
-                        freopen(pointerToArgs[redirection.INPUT_OPERAND_POSITION], "r", stdin);
-                    }
-                    
-                    if (redirection.OUTPUT_REDIRECTION_FLAG == 1)
-                    {
-                        freopen(pointerToArgs[redirection.OUTPUT_OPERAND_POSITION], "w", stdout);
-                    }
+                    IfFlagOnChangeSTDInToFile(redirection, pointerToArgs);                 
+                    IfFlagOnChangeSTDOutToFile(redirection, pointerToArgs);
                     
                     char *args[] = {pointerToArgs[0], NULL};
                     execvp(pointerToArgs[0], args);
@@ -272,3 +275,5 @@ void executeInternalCommand(char **pointerToArgs, int *numOfTokens, Redirection 
                 
             }
 }
+
+
