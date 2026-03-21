@@ -99,7 +99,7 @@ void displayPrompt()
     fputs(prompt, stdout);
 }
 
-void executeInternalCommand(char **pointerToArgs, int *numOfTokens, int INPUT_REDIRECTION, int INPUT_OPERAND_POSITION)
+void executeInternalCommand(char **pointerToArgs, int *numOfTokens, int INPUT_REDIRECTION, int INPUT_OPERAND_POSITION, int OUTPUT_REDIRECTION, int OUTPUT_OPERAND_POSITION)
 {
     if(strcmp(pointerToArgs[0], "quit") == 0)
             {
@@ -217,10 +217,13 @@ void executeInternalCommand(char **pointerToArgs, int *numOfTokens, int INPUT_RE
                         freopen(pointerToArgs[INPUT_OPERAND_POSITION], "r", stdin);
                     }
                     
+                    if (OUTPUT_REDIRECTION == 1)
+                    {
+                        freopen(pointerToArgs[OUTPUT_OPERAND_POSITION], "w", stdout);
+                    }
                     
                     char *args[] = {pointerToArgs[0], NULL};
                     execvp(pointerToArgs[0], args);
-                   // ..execvp("timeout", args);
                     printf("%s is an invalid command. \n", pointerToArgs[0]);
                     exit(1);
                                   
