@@ -152,10 +152,14 @@ void if_flag_on_redirect_stdout_to_file_for_append(Redirection redirection){
     }
 }
 
-void handleHelp(){
+void handleHelp(int *numOfTokens, char **pointerToArgs, Redirection redirection){
+    if(!pointerToArgs[1]){
     char command[MAX_BUFFER];
     returnCommandToDisplayHelpManual(command);                
     system(command);
+    }
+    
+    else{ displayTooManyArgsError(); }
 }
 
 void runCommand(CommandFunction cmdFunc, Redirection redirection, char **pointerToArgs, int *numOfTokens, int commandIsExternal){  // Base template of running a command. This uses the strategy design pattern.
