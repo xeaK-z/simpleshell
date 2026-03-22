@@ -56,12 +56,7 @@ int main(int argc, char*argv[])
                 args[redirection.OUTPUT_OPERAND_POSITION] = NULL;
                 *numOfTokens -= 2;
             }
-                
-            for(int z = 0; z < *numOfTokens; z++)
-            {
-                printf("after prune arg is: %s\n", args[z]);
-            }
-                
+                    
             checkForCommandAndRun(pointerToArgs, numOfTokens, redirection);
            
             }
