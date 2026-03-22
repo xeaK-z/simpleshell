@@ -35,6 +35,7 @@ Redirection initializeRedirection(char **args, int *numOfTokens){
          
     redirection.INPUT_REDIRECTION_FLAG = 0;
     redirection.OUTPUT_REDIRECTION_FLAG = 0;
+    redirection.APPEND_REDIRECTION_FLAG = 0;
     
     for(int z = 0; z < *numOfTokens; ++z){
     if(strcmp(args[z], "<") == 0){
@@ -48,6 +49,16 @@ Redirection initializeRedirection(char **args, int *numOfTokens){
         redirection.OUTPUT_OPERAND_POSITION = z+1;
         strcpy(redirection.OUTPUT_OPERAND, args[z+1]);
     }
+    
+    else if (strcmp(args[z], ">>") == 0){
+        redirection.APPEND_REDIRECTION_FLAG = 1;
+        strcpy(redirection.APPEND_OPERAND, args[z+1]);
+        args[z] = NULL;
+        args[z+1] = NULL;
+        *numOfTokens -= 2;
+
+    }
+
     }
 
     return redirection;
@@ -135,19 +146,26 @@ void IfFlagOnChangeSTDInToFile(Redirection redirection, char **pointerToArgs){
     }
 }
 
+void if_flag_on_redirect_stdout_to_file_for_append(Redirection redirection){
+    if (redirection.APPEND_REDIRECTION_FLAG == 1){
+        freopen(redirection.APPEND_OPERAND, "a", stdout);
+    }
+}
+
 void handleHelp(){
     char command[MAX_BUFFER];
     returnCommandToDisplayHelpManual(command);                
     system(command);
 }
 
-void runCommand(CommandFunction cmdFunc, Redirection redirection, char **pointerToArgs, int *numOfTokens){
-    int has_redirection = redirection.INPUT_REDIRECTION_FLAG == 1 || redirection.OUTPUT_REDIRECTION_FLAG == 1;
+void runCommand(CommandFunction cmdFunc, Redirection redirection, char **pointerToArgs, int *numOfTokens){  // Base template of running a command. This uses the strategy design pattern.
+    int has_redirection = redirection.INPUT_REDIRECTION_FLAG == 1 || redirection.OUTPUT_REDIRECTION_FLAG == 1 || redirection.APPEND_REDIRECTION_FLAG;
     if(has_redirection){
         pid_t pid = fork();
 
         if (pid == 0){ // child process              
         IfFlagOnChangeSTDOutToFile(redirection, pointerToArgs);
+        if_flag_on_redirect_stdout_to_file_for_append(redirection);
         cmdFunc(numOfTokens, pointerToArgs, redirection);
         exit(0);
                         
