@@ -46,7 +46,7 @@ int main(int argc, char*argv[])
             createTokens(buffer, args, numOfTokens); // tokens are stored in args, numOfTokens keeps track of the number of tokens created.
             Redirection redirection = initializeRedirection(args, numOfTokens);   // create Redirection object.
 
-            executeInternalCommand(pointerToArgs, numOfTokens, redirection);
+            checkForCommandAndRun(pointerToArgs, numOfTokens, redirection);
            
             }
         }

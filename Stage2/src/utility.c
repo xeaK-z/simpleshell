@@ -132,9 +132,69 @@ void IfFlagOnChangeSTDInToFile(Redirection redirection, char **pointerToArgs){
     }
 }
 
-void executeInternalCommand(char **pointerToArgs, int *numOfTokens, Redirection redirection)
-{   
+void handleHelp(){
+    char command[MAX_BUFFER];
+    returnCommandToDisplayHelpManual(command);                
+    system(command);
+}
+
+void runCommand(CommandFunction cmdFunc, Redirection redirection, char **pointerToArgs, int *numOfTokens){
+    int has_redirection = redirection.INPUT_REDIRECTION_FLAG == 1 || redirection.OUTPUT_REDIRECTION_FLAG == 1;
+    if(has_redirection){
+        pid_t pid = fork();
+
+        if (pid == 0){ // child process              
+        IfFlagOnChangeSTDOutToFile(redirection, pointerToArgs);
+        cmdFunc(numOfTokens, pointerToArgs, redirection);
+        exit(0);
+                        
+        }
+
+        else if (pid > 1){ // parent process
+            waitpid(pid ,NULL, 0);
+
+        }
+    }
+    else{
+        cmdFunc(numOfTokens, pointerToArgs, redirection);
+    }
+}
+
+void handleEcho(int *numOfTokens, char **pointerToArgs, Redirection redirection){
+    int readingFromFile = 0;
+    char buffer[MAX_BUFFER];
+    char *tokens[MAX_ARGS] = {NULL}; 
+    int x = 0;
+    int *numOfT = &x;
+
+    if (redirection.INPUT_REDIRECTION_FLAG == 1){
+        freopen(pointerToArgs[redirection.INPUT_OPERAND_POSITION], "r", stdin);
+        readingFromFile = 1;
+
+        while(!feof(stdin)){
+        if(fgets(buffer, MAX_BUFFER, stdin)){
+            createTokens(buffer, tokens, numOfT);
+        }
+
+    }
+    }
+        
+    char strCatBuffer2[MAX_BUFFER] = "";
+    if (redirection.INPUT_REDIRECTION_FLAG == 1)
+    {
+        
+        joinToken(strCatBuffer2, *numOfT, tokens, readingFromFile);
+        
+    }
+    else{
+        joinToken(strCatBuffer2, *numOfTokens, pointerToArgs, readingFromFile);
+    }
     
+    printf("%s\n", strCatBuffer2);
+}
+
+void checkForCommandAndRun(char **pointerToArgs, int *numOfTokens, Redirection redirection)
+{   
     if(strcmp(pointerToArgs[0], "quit") == 0)
             {
                 if(!pointerToArgs[1]){ exit(0); }
@@ -143,33 +203,7 @@ void executeInternalCommand(char **pointerToArgs, int *numOfTokens, Redirection 
 
             else if (strcmp(pointerToArgs[0], "help") == 0)
             {  
-                if(redirection.INPUT_REDIRECTION_FLAG == 1 || redirection.OUTPUT_REDIRECTION_FLAG == 1){
-
-                    pid_t pid = fork();
-
-                    if (pid == 0){ // child process              
-                    IfFlagOnChangeSTDOutToFile(redirection, pointerToArgs);
-                    char command[MAX_BUFFER];
-                    returnCommandToDisplayHelpManual(command);                
-                    system(command);
-                    exit(0);
-                                   
-                   }
-                
-
-                    else if (pid > 1){ // parent process
-                        waitpid(pid ,NULL, 0);
-            
-                    }
-                }
-
-                else if(!pointerToArgs[1]){
-                char command[MAX_BUFFER];
-                returnCommandToDisplayHelpManual(command);                
-                system(command);
-                }
-                
-                else{ displayTooManyArgsError(); }
+                runCommand(handleHelp, redirection, pointerToArgs, numOfTokens);          
             }
 
             else if (strcmp(pointerToArgs[0], "clr") == 0)
@@ -180,66 +214,7 @@ void executeInternalCommand(char **pointerToArgs, int *numOfTokens, Redirection 
                 }
     
             else if(strcmp(pointerToArgs[0], "echo") == 0 ){
-                int readingFromFile = 0 ;
-
-                if (redirection.INPUT_REDIRECTION_FLAG == 1 || redirection.OUTPUT_REDIRECTION_FLAG == 1){
-                    // New solution
-                    
-                    pid_t pid = fork();
-
-                    if (pid == 0){ // child process
-                        char buffer[MAX_BUFFER];
-                        char *tokens[MAX_ARGS] = {NULL}; 
-                        int x = 0;
-                        int *numOfT = &x;
-
-                        if (redirection.INPUT_REDIRECTION_FLAG == 1){
-                            freopen(pointerToArgs[redirection.INPUT_OPERAND_POSITION], "r", stdin);
-                            readingFromFile = 1;
-
-                            while(!feof(stdin)){
-                            if(fgets(buffer, MAX_BUFFER, stdin)){
-                                createTokens(buffer, tokens, numOfT);
-                            }
-
-                        }
-                        }
-                        IfFlagOnChangeSTDOutToFile(redirection, pointerToArgs);
-                        
-                        char strCatBuffer2[MAX_BUFFER] = "";
-                        if (redirection.INPUT_REDIRECTION_FLAG == 1)
-                        {
-                            
-                            joinToken(strCatBuffer2, *numOfT, tokens, readingFromFile);
-                            
-                        }
-                        else{
-                            joinToken(strCatBuffer2, *numOfTokens, pointerToArgs, readingFromFile);
-                        }
-                        
-                        printf("%s\n", strCatBuffer2);
-                        exit(0);
-                        
-
-                    }
-
-                    else if (pid > 1){ // parent process
-                        if (strcmp(pointerToArgs[*numOfTokens - 1], "&") != 0)
-                    {
-                        waitpid(pid ,NULL, 0);
-                    }    
-                    }
-                }
-                else{
-                if(pointerToArgs[1])
-                {
-                    readingFromFile = 0;
-                    char strcatBuffer[MAX_BUFFER] = "";
-                    joinToken(strcatBuffer, *numOfTokens, pointerToArgs, readingFromFile); // Joint tokens are stored in strcatBuffer
-                    
-                    printf("%s\n", strcatBuffer);
-                }
-                }
+                runCommand(handleEcho, redirection, pointerToArgs, numOfTokens);
             }
 
             else if (strcmp(pointerToArgs[0], "dir") == 0)

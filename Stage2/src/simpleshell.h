@@ -13,7 +13,9 @@ struct Redirection{
 typedef struct Redirection Redirection;
 
 #endif
+typedef void (*CommandFunction)(int *numOfTokens, char **pointerToArgs, Redirection redirection);
 
+void runCommand(CommandFunction cmdFunc, Redirection redirection, char**args, int *numOfTokens);
 void changeShellEnviron(char *arg);
 void PrintEnvironStr();
 void PrintCurrDir();
@@ -24,7 +26,7 @@ void returnCommandToDisplayHelpManual(char *command);
 void displayTooManyArgsError();
 void displayPrompt();
 Redirection initializeRedirection(char **args, int *numOfTokens);
-void executeInternalCommand(char **pointerToArgs, int *numOfTokens, Redirection redirection);
+void checkForCommandAndRun(char **pointerToArgs, int *numOfTokens, Redirection redirection);
 void IfFlagOnChangeSTDOutToFile(Redirection redirection, char **pointerToArgs);
 void IfFlagOnChangeSTDInToFile(Redirection redirection, char **pointerToArgs);
 void createArgsForExternalCommand(char **args, char **pointerToArgs, int *numOfTokens, Redirection redirection);
