@@ -30,7 +30,7 @@ char *joinToken(char *strcatBuffer, int x, char **pointerToArgs, int readingFrom
 
 }   
 
-Redirection initializeRedirection(char **args, int *numOfTokens){
+Redirection takeOutRedirectionFromTokensAndInitialize(char **args, int *numOfTokens){
     Redirection redirection;
          
     redirection.INPUT_REDIRECTION_FLAG = 0;
@@ -42,12 +42,18 @@ Redirection initializeRedirection(char **args, int *numOfTokens){
         redirection.INPUT_REDIRECTION_FLAG = 1;
         redirection.INPUT_OPERAND_POSITION = z+1;
         strcpy(redirection.INPUT_OPERAND, args[z+1]);
+        args[z] = NULL;
+        args[z+1] = NULL;
+        *numOfTokens -= 2;
         
     }
     else if (strcmp(args[z], ">") == 0){
         redirection.OUTPUT_REDIRECTION_FLAG = 1;
         redirection.OUTPUT_OPERAND_POSITION = z+1;
         strcpy(redirection.OUTPUT_OPERAND, args[z+1]);
+        args[z] = NULL;
+        args[z+1] = NULL;
+        *numOfTokens -= 2;
     }
     
     else if (strcmp(args[z], ">>") == 0){

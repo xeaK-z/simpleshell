@@ -32,7 +32,7 @@ char *joinToken(char *strcatBuffer, int x, char **pointerToArgs, int readingFrom
 void returnCommandToDisplayHelpManual(char *command);
 void displayTooManyArgsError();
 void displayPrompt();
-Redirection initializeRedirection(char **args, int *numOfTokens);
+Redirection takeOutRedirectionFromTokensAndInitialize(char **args, int *numOfTokens);
 void checkForCommandAndRun(char **pointerToArgs, int *numOfTokens, Redirection redirection);
 void if_flag_on_redirect_stdout_to_file_for_write(Redirection redirection, char **pointerToArgs);
 void if_flag_on_redirect_stdin_from_file(Redirection redirection, char **pointerToArgs);
