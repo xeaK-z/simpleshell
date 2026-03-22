@@ -22,7 +22,7 @@ typedef struct Redirection Redirection;
 #endif
 typedef void (*CommandFunction)(int *numOfTokens, char **pointerToArgs, Redirection redirection);
 
-void runCommand(CommandFunction cmdFunc, Redirection redirection, char**args, int *numOfTokens);
+void runCommand(CommandFunction cmdFunc, Redirection redirection, char**args, int *numOfTokens, int commandIsExternal);
 void changeShellEnviron(char *arg);
 void PrintEnvironStr();
 void PrintCurrDir();

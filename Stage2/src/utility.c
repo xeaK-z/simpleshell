@@ -158,12 +158,14 @@ void handleHelp(){
     system(command);
 }
 
-void runCommand(CommandFunction cmdFunc, Redirection redirection, char **pointerToArgs, int *numOfTokens){  // Base template of running a command. This uses the strategy design pattern.
+void runCommand(CommandFunction cmdFunc, Redirection redirection, char **pointerToArgs, int *numOfTokens, int commandIsExternal){  // Base template of running a command. This uses the strategy design pattern.
     int has_redirection = redirection.INPUT_REDIRECTION_FLAG == 1 || redirection.OUTPUT_REDIRECTION_FLAG == 1 || redirection.APPEND_REDIRECTION_FLAG;
-    if(has_redirection){
+    if(has_redirection || commandIsExternal){
         pid_t pid = fork();
 
-        if (pid == 0){ // child process            
+        if (pid == 0){ // child process    
+        setenv("parent", getenv("SHELL"), 1);  
+        IfFlagOnChangeSTDInToFile(redirection, pointerToArgs);      
         IfFlagOnChangeSTDOutToFile(redirection, pointerToArgs);
         if_flag_on_redirect_stdout_to_file_for_append(redirection);
         cmdFunc(numOfTokens, pointerToArgs, redirection);
@@ -189,7 +191,6 @@ void handleEcho(int *numOfTokens, char **pointerToArgs, Redirection redirection)
     int *numOfT = &x;
 
     if (redirection.INPUT_REDIRECTION_FLAG == 1){
-        freopen(redirection.INPUT_OPERAND, "r", stdin);
         readingFromFile = 1;
 
         while(!feof(stdin)){
@@ -266,49 +267,61 @@ void handleQuit(int *numOfTokens, char **pointerToArgs, Redirection redirection)
     else{ displayTooManyArgsError(); }
 }
 
+
+void handleExternalCommand(int *numOfTokens, char **pointerToArgs, Redirection redirection){
+    char *args[MAX_ARGS] = {NULL};
+    createArgsForExternalCommand(args, pointerToArgs, numOfTokens, redirection);
+    
+    execvp(pointerToArgs[0], args);
+    printf("%s is an invalid command. \n", pointerToArgs[0]);
+}
+
 void checkForCommandAndRun(char **pointerToArgs, int *numOfTokens, Redirection redirection)
 {   
+    int isInternal = 0;
+    int isExternal = 1;
     if(strcmp(pointerToArgs[0], "quit") == 0)
             {
-                runCommand(handleQuit, redirection, pointerToArgs, numOfTokens);
+                runCommand(handleQuit, redirection, pointerToArgs, numOfTokens, isInternal);
             }
 
             else if (strcmp(pointerToArgs[0], "help") == 0)
             {  
-                runCommand(handleHelp, redirection, pointerToArgs, numOfTokens);          
+                runCommand(handleHelp, redirection, pointerToArgs, numOfTokens, isInternal);          
             }
 
             else if (strcmp(pointerToArgs[0], "clr") == 0)
                 {   
-                 runCommand(handleClr, redirection, pointerToArgs, numOfTokens);                 
+                 runCommand(handleClr, redirection, pointerToArgs, numOfTokens, isInternal);                 
                 }
     
             else if(strcmp(pointerToArgs[0], "echo") == 0 ){
-                runCommand(handleEcho, redirection, pointerToArgs, numOfTokens);
+                runCommand(handleEcho, redirection, pointerToArgs, numOfTokens, isInternal);
             }
 
             else if (strcmp(pointerToArgs[0], "dir") == 0)
             {   
-                runCommand(handleDir, redirection, pointerToArgs, numOfTokens);        
+                runCommand(handleDir, redirection, pointerToArgs, numOfTokens, isInternal);        
             }
 
             else if(strcmp(pointerToArgs[0], "cd") == 0)
             {
-                runCommand(handleCD, redirection, pointerToArgs, numOfTokens);
+                runCommand(handleCD, redirection, pointerToArgs, numOfTokens, isInternal);
             }
 
             else if(strcmp(pointerToArgs[0], "environ") == 0)
             {
-                runCommand(handleEnviron, redirection, pointerToArgs, numOfTokens);                       
+                runCommand(handleEnviron, redirection, pointerToArgs, numOfTokens, isInternal);                       
             }
 
             else if (strcmp(pointerToArgs[0], "pause") == 0)
             {
-                runCommand(handlePause, redirection, pointerToArgs, numOfTokens);
+                runCommand(handlePause, redirection, pointerToArgs, numOfTokens, isInternal);
                 
             }
             else{ // Command is external
-                   
+                runCommand(handleExternalCommand, redirection, pointerToArgs, numOfTokens, isExternal);
+                /*
                 pid_t pid = fork();
 
                 if (pid == 0){ // child process
@@ -334,8 +347,8 @@ void checkForCommandAndRun(char **pointerToArgs, int *numOfTokens, Redirection r
                     sleep(1);
                 }
 
-
                 }
+                */
                 
                 
             }
