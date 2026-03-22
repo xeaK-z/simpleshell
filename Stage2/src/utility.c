@@ -163,7 +163,7 @@ void runCommand(CommandFunction cmdFunc, Redirection redirection, char **pointer
     if(has_redirection){
         pid_t pid = fork();
 
-        if (pid == 0){ // child process              
+        if (pid == 0){ // child process            
         IfFlagOnChangeSTDOutToFile(redirection, pointerToArgs);
         if_flag_on_redirect_stdout_to_file_for_append(redirection);
         cmdFunc(numOfTokens, pointerToArgs, redirection);
@@ -312,6 +312,7 @@ void checkForCommandAndRun(char **pointerToArgs, int *numOfTokens, Redirection r
                 pid_t pid = fork();
 
                 if (pid == 0){ // child process
+                    setenv("parent", getenv("SHELL"), 1);
                     IfFlagOnChangeSTDInToFile(redirection, pointerToArgs);                 
                     IfFlagOnChangeSTDOutToFile(redirection, pointerToArgs);
                     char *args[MAX_ARGS] = {NULL};
