@@ -30,7 +30,7 @@ char *joinToken(char *strcatBuffer, int x, char **pointerToArgs, int readingFrom
 
 }   
 
-Redirection takeOutRedirectionFromTokensAndInitialize(char **args, int *numOfTokens){
+Redirection takeOutRedirectionFromTokensAndInitialize(char **args, int *numOfTokens, int *error){
     Redirection redirection;
          
     redirection.INPUT_REDIRECTION_FLAG = 0;
@@ -41,6 +41,10 @@ Redirection takeOutRedirectionFromTokensAndInitialize(char **args, int *numOfTok
     for(int z = 0; z < tokenCount; ++z){
     if (args[z] == NULL) continue; 
     if(strcmp(args[z], "<") == 0){
+        if (args[z+1] == NULL ){
+            *error = 1;
+            break;
+        }
         redirection.INPUT_REDIRECTION_FLAG = 1;
         strcpy(redirection.INPUT_OPERAND, args[z+1]);
         args[z] = NULL;
@@ -49,6 +53,10 @@ Redirection takeOutRedirectionFromTokensAndInitialize(char **args, int *numOfTok
         
     }
     else if (strcmp(args[z], ">") == 0){
+        if (args[z+1] == NULL ){
+            *error = 1;
+            break;
+        }
         redirection.OUTPUT_REDIRECTION_FLAG = 1;
         strcpy(redirection.OUTPUT_OPERAND, args[z+1]);
         args[z] = NULL;
@@ -57,6 +65,10 @@ Redirection takeOutRedirectionFromTokensAndInitialize(char **args, int *numOfTok
     }
     
     else if (strcmp(args[z], ">>") == 0){
+        if (args[z+1] == NULL ){
+            *error = 1;
+            break;
+        }
         redirection.APPEND_REDIRECTION_FLAG = 1;
         strcpy(redirection.APPEND_OPERAND, args[z+1]);
         args[z] = NULL;
