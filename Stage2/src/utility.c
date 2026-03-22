@@ -133,14 +133,14 @@ void displayPrompt()
     fputs(prompt, stdout);
 }
 
-void IfFlagOnChangeSTDOutToFile(Redirection redirection, char **pointerToArgs){
+void if_flag_on_redirect_stdout_to_file_for_write(Redirection redirection, char **pointerToArgs){
     if (redirection.OUTPUT_REDIRECTION_FLAG == 1)
     {
         freopen(redirection.OUTPUT_OPERAND, "w", stdout);
     }
 }
 
-void IfFlagOnChangeSTDInToFile(Redirection redirection, char **pointerToArgs){
+void if_flag_on_redirect_stdin_from_file(Redirection redirection, char **pointerToArgs){
     if (redirection.INPUT_REDIRECTION_FLAG == 1){
         freopen(redirection.INPUT_OPERAND, "r", stdin);
     }
@@ -165,8 +165,8 @@ void runCommand(CommandFunction cmdFunc, Redirection redirection, char **pointer
 
         if (pid == 0){ // child process    
         setenv("parent", getenv("SHELL"), 1);  
-        IfFlagOnChangeSTDInToFile(redirection, pointerToArgs);      
-        IfFlagOnChangeSTDOutToFile(redirection, pointerToArgs);
+        if_flag_on_redirect_stdin_from_file(redirection, pointerToArgs);      
+        if_flag_on_redirect_stdout_to_file_for_write(redirection, pointerToArgs);
         if_flag_on_redirect_stdout_to_file_for_append(redirection);
         cmdFunc(numOfTokens, pointerToArgs, redirection);
         exit(0);
@@ -327,37 +327,7 @@ void checkForCommandAndRun(char **pointerToArgs, int *numOfTokens, Redirection r
                 
             }
             else{ // Command is external
-                runCommand(handleExternalCommand, redirection, pointerToArgs, numOfTokens, isExternal);
-                /*
-                pid_t pid = fork();
-
-                if (pid == 0){ // child process
-                    setenv("parent", getenv("SHELL"), 1);
-                    IfFlagOnChangeSTDInToFile(redirection, pointerToArgs);                 
-                    IfFlagOnChangeSTDOutToFile(redirection, pointerToArgs);
-                    char *args[MAX_ARGS] = {NULL};
-                    createArgsForExternalCommand(args, pointerToArgs, numOfTokens, redirection);
-                  
-                    execvp(pointerToArgs[0], args);
-                    printf("%s is an invalid command. \n", pointerToArgs[0]);
-                    exit(1);
-                                  
-                }
-
-                else if (pid > 1){ // parent process
-                    int lastToken = *numOfTokens - 1;
-                    if (strcmp(pointerToArgs[lastToken], "&") != 0)
-                {
-                    waitpid(pid ,NULL, 0);
-                }      
-                else{
-                    sleep(1);
-                }
-
-                }
-                */
-                
-                
+                runCommand(handleExternalCommand, redirection, pointerToArgs, numOfTokens, isExternal);        
             }
 }
 
