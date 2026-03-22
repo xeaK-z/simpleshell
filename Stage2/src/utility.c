@@ -281,17 +281,12 @@ void executeInternalCommand(char **pointerToArgs, int *numOfTokens, Redirection 
                     int y = 1;
                     for(int x = 1; x < *numOfTokens; x++)
                     {
-                        if(strcmp(pointerToArgs[x], "<") != 0 && strcmp(pointerToArgs[x], ">") != 0 && x != redirection.INPUT_OPERAND_POSITION && x != redirection.OUTPUT_OPERAND_POSITION){
+                        if(strcmp(pointerToArgs[x], "<") != 0 && strcmp(pointerToArgs[x], ">") != 0 && strcmp(pointerToArgs[x], "&") != 0 && x != redirection.INPUT_OPERAND_POSITION && x != redirection.OUTPUT_OPERAND_POSITION){
                             args[y] = pointerToArgs[x];
                             y = y + 1;
                         }
                     }
                     args[y + 1] = NULL;
-                    for(int x = 0; x < y; x++)
-                    {
-                        printf("arg is %s\n", pointerToArgs[x]);
-                    }
-
                     execvp(pointerToArgs[0], args);
                     printf("%s is an invalid command. \n", pointerToArgs[0]);
                     exit(1);
