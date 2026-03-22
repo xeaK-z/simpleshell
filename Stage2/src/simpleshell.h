@@ -26,4 +26,5 @@ void displayPrompt();
 void executeInternalCommand(char **pointerToArgs, int *numOfTokens, Redirection redirection);
 void IfFlagOnChangeSTDOutToFile(Redirection redirection, char **pointerToArgs);
 void IfFlagOnChangeSTDInToFile(Redirection redirection, char **pointerToArgs);
+void createArgsForExternalCommand(char **args, char **pointerToArgs, int *numOfTokens, Redirection redirection);
 

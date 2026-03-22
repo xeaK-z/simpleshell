@@ -275,18 +275,9 @@ void executeInternalCommand(char **pointerToArgs, int *numOfTokens, Redirection 
                 if (pid == 0){ // child process
                     IfFlagOnChangeSTDInToFile(redirection, pointerToArgs);                 
                     IfFlagOnChangeSTDOutToFile(redirection, pointerToArgs);
-                    
                     char *args[MAX_ARGS] = {NULL};
-                    args[0] = pointerToArgs[0];
-                    int y = 1;
-                    for(int x = 1; x < *numOfTokens; x++)
-                    {
-                        if(strcmp(pointerToArgs[x], "<") != 0 && strcmp(pointerToArgs[x], ">") != 0 && strcmp(pointerToArgs[x], "&") != 0 && x != redirection.INPUT_OPERAND_POSITION && x != redirection.OUTPUT_OPERAND_POSITION){
-                            args[y] = pointerToArgs[x];
-                            y = y + 1;
-                        }
-                    }
-                    args[y + 1] = NULL;
+                    createArgsForExternalCommand(args, pointerToArgs, numOfTokens, redirection);
+                  
                     execvp(pointerToArgs[0], args);
                     printf("%s is an invalid command. \n", pointerToArgs[0]);
                     exit(1);
@@ -294,7 +285,8 @@ void executeInternalCommand(char **pointerToArgs, int *numOfTokens, Redirection 
                 }
 
                 else if (pid > 1){ // parent process
-                    if (strcmp(pointerToArgs[*numOfTokens - 1], "&") != 0)
+                    int lastToken = *numOfTokens - 1;
+                    if (strcmp(pointerToArgs[lastToken], "&") != 0)
                 {
                     waitpid(pid ,NULL, 0);
                 }      
@@ -309,4 +301,19 @@ void executeInternalCommand(char **pointerToArgs, int *numOfTokens, Redirection 
             }
 }
 
+void createArgsForExternalCommand(char **args, char **pointerToArgs, int *numOfTokens, Redirection redirection){
+    args[0] = pointerToArgs[0];
+    int y = 1;
+    for(int x = 1; x < *numOfTokens; x++)
+    {
+        int currentElementIsNotAnOperatorOrOperand = strcmp(pointerToArgs[x], "<") != 0 && strcmp(pointerToArgs[x], ">") != 0 && strcmp(pointerToArgs[x], "&") != 0 && x != redirection.INPUT_OPERAND_POSITION && x != redirection.OUTPUT_OPERAND_POSITION;
+
+        if(currentElementIsNotAnOperatorOrOperand){
+            args[y] = pointerToArgs[x];
+            y = y + 1;
+        }
+    }
+    args[y + 1] = NULL;
+    
+}
 
