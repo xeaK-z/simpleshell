@@ -148,7 +148,13 @@ void if_flag_on_redirect_stdout_to_file_for_write(Redirection redirection, char 
 
 void if_flag_on_redirect_stdin_from_file(Redirection redirection, char **pointerToArgs){
     if (redirection.INPUT_REDIRECTION_FLAG == 1){
+        if (access(redirection.INPUT_OPERAND, F_OK) == 0){ // check if file exists.
         freopen(redirection.INPUT_OPERAND, "r", stdin);
+        }
+        else{
+            printf("ERROR : File %s does not exist\n", redirection.INPUT_OPERAND);
+            exit(1);
+        }
     }
 }
 
