@@ -114,6 +114,7 @@ void IfFlagOnChangeSTDInToFile(Redirection redirection, char **pointerToArgs){
 
 void executeInternalCommand(char **pointerToArgs, int *numOfTokens, Redirection redirection)
 {   
+    
     if(strcmp(pointerToArgs[0], "quit") == 0)
             {
                 if(!pointerToArgs[1]){ exit(0); }
@@ -136,10 +137,10 @@ void executeInternalCommand(char **pointerToArgs, int *numOfTokens, Redirection 
                    }
                 
 
-                else if (pid > 1){ // parent process
-                    waitpid(pid ,NULL, 0);
-        
-                }
+                    else if (pid > 1){ // parent process
+                        waitpid(pid ,NULL, 0);
+            
+                    }
                 }
 
                 else if(!pointerToArgs[1]){
@@ -163,6 +164,7 @@ void executeInternalCommand(char **pointerToArgs, int *numOfTokens, Redirection 
 
                 if (redirection.INPUT_REDIRECTION_FLAG == 1 || redirection.OUTPUT_REDIRECTION_FLAG == 1){
                     // New solution
+                    
                     pid_t pid = fork();
 
                     if (pid == 0){ // child process
@@ -274,7 +276,22 @@ void executeInternalCommand(char **pointerToArgs, int *numOfTokens, Redirection 
                     IfFlagOnChangeSTDInToFile(redirection, pointerToArgs);                 
                     IfFlagOnChangeSTDOutToFile(redirection, pointerToArgs);
                     
-                    char *args[] = {pointerToArgs[0], NULL};
+                    char *args[MAX_ARGS] = {NULL};
+                    args[0] = pointerToArgs[0];
+                    int y = 1;
+                    for(int x = 1; x < *numOfTokens; x++)
+                    {
+                        if(strcmp(pointerToArgs[x], "<") != 0 && strcmp(pointerToArgs[x], ">") != 0 && x != redirection.INPUT_OPERAND_POSITION && x != redirection.OUTPUT_OPERAND_POSITION){
+                            args[y] = pointerToArgs[x];
+                            y = y + 1;
+                        }
+                    }
+                    args[y + 1] = NULL;
+                    for(int x = 0; x < y; x++)
+                    {
+                        printf("arg is %s\n", pointerToArgs[x]);
+                    }
+
                     execvp(pointerToArgs[0], args);
                     printf("%s is an invalid command. \n", pointerToArgs[0]);
                     exit(1);
