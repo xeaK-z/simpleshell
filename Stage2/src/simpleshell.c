@@ -45,7 +45,23 @@ int main(int argc, char*argv[])
 
             createTokens(buffer, args, numOfTokens); // tokens are stored in args, numOfTokens keeps track of the number of tokens created.
             Redirection redirection = initializeRedirection(args, numOfTokens);   // create Redirection object.
-
+            
+            if(redirection.INPUT_REDIRECTION_FLAG){
+                args[redirection.INPUT_OPERAND_POSITION - 1] = NULL;
+                args[redirection.INPUT_OPERAND_POSITION] = NULL;
+                *numOfTokens -= 2;
+            }
+            if(redirection.OUTPUT_REDIRECTION_FLAG){
+                args[redirection.OUTPUT_OPERAND_POSITION - 1] = NULL;
+                args[redirection.OUTPUT_OPERAND_POSITION] = NULL;
+                *numOfTokens -= 2;
+            }
+                
+            for(int z = 0; z < *numOfTokens; z++)
+            {
+                printf("after prune arg is: %s\n", args[z]);
+            }
+                
             checkForCommandAndRun(pointerToArgs, numOfTokens, redirection);
            
             }

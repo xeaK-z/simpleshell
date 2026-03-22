@@ -40,10 +40,13 @@ Redirection initializeRedirection(char **args, int *numOfTokens){
     if(strcmp(args[z], "<") == 0){
         redirection.INPUT_REDIRECTION_FLAG = 1;
         redirection.INPUT_OPERAND_POSITION = z+1;
+        strcpy(redirection.INPUT_OPERAND, args[z+1]);
+        
     }
     else if (strcmp(args[z], ">") == 0){
         redirection.OUTPUT_REDIRECTION_FLAG = 1;
         redirection.OUTPUT_OPERAND_POSITION = z+1;
+        strcpy(redirection.OUTPUT_OPERAND, args[z+1]);
     }
     }
 
@@ -122,13 +125,13 @@ void displayPrompt()
 void IfFlagOnChangeSTDOutToFile(Redirection redirection, char **pointerToArgs){
     if (redirection.OUTPUT_REDIRECTION_FLAG == 1)
     {
-        freopen(pointerToArgs[redirection.OUTPUT_OPERAND_POSITION], "w", stdout);
+        freopen(redirection.OUTPUT_OPERAND, "w", stdout);
     }
 }
 
 void IfFlagOnChangeSTDInToFile(Redirection redirection, char **pointerToArgs){
     if (redirection.INPUT_REDIRECTION_FLAG == 1){
-        freopen(pointerToArgs[redirection.INPUT_OPERAND_POSITION], "r", stdin);
+        freopen(redirection.INPUT_OPERAND, "r", stdin);
     }
 }
 
@@ -168,7 +171,7 @@ void handleEcho(int *numOfTokens, char **pointerToArgs, Redirection redirection)
     int *numOfT = &x;
 
     if (redirection.INPUT_REDIRECTION_FLAG == 1){
-        freopen(pointerToArgs[redirection.INPUT_OPERAND_POSITION], "r", stdin);
+        freopen(redirection.INPUT_OPERAND, "r", stdin);
         readingFromFile = 1;
 
         while(!feof(stdin)){
@@ -191,6 +194,21 @@ void handleEcho(int *numOfTokens, char **pointerToArgs, Redirection redirection)
     }
     
     printf("%s\n", strCatBuffer2);
+}
+
+void handleDir(int *numOfTokens, char **pointerToArgs, Redirection Redirection){
+    if (pointerToArgs[2]){
+        displayTooManyArgsError();
+    }
+    else if (pointerToArgs[1])
+    {
+        char cmd[MAX_BUFFER];
+        sprintf(cmd, "ls -al %s", pointerToArgs[1]);  // Here create the bash command to be used for listing files of a directory
+        system(cmd);
+    }
+    else{
+        system("ls -al");
+    }
 }
 
 void checkForCommandAndRun(char **pointerToArgs, int *numOfTokens, Redirection redirection)
@@ -219,19 +237,7 @@ void checkForCommandAndRun(char **pointerToArgs, int *numOfTokens, Redirection r
 
             else if (strcmp(pointerToArgs[0], "dir") == 0)
             {   
-                if (pointerToArgs[2]){
-                    displayTooManyArgsError();
-                }
-                else if (pointerToArgs[1])
-                {
-                    char cmd[MAX_BUFFER];
-                    sprintf(cmd, "ls -al %s", pointerToArgs[1]);  // Here create the bash command to be used for listing files of a directory
-                    system(cmd);
-                }
-                else{
-                    system("ls -al");
-                }
-                
+                runCommand(handleDir, redirection, pointerToArgs, numOfTokens);        
             }
 
             else if(strcmp(pointerToArgs[0], "cd") == 0)
@@ -301,7 +307,7 @@ void createArgsForExternalCommand(char **args, char **pointerToArgs, int *numOfT
     int y = 1;
     for(int x = 1; x < *numOfTokens; x++)
     {
-        int currentElementIsNotAnOperatorOrOperand = strcmp(pointerToArgs[x], "<") != 0 && strcmp(pointerToArgs[x], ">") != 0 && strcmp(pointerToArgs[x], "&") != 0 && x != redirection.INPUT_OPERAND_POSITION && x != redirection.OUTPUT_OPERAND_POSITION;
+        int currentElementIsNotAnOperatorOrOperand = strcmp(pointerToArgs[x], "<") != 0 && strcmp(pointerToArgs[x], ">") != 0 && strcmp(pointerToArgs[x], "&") != 0;
 
         if(currentElementIsNotAnOperatorOrOperand){
             args[y] = pointerToArgs[x];

@@ -1,5 +1,6 @@
 #ifndef SIMPLESHELL_H
 #define SIMPLE_H
+#define MAX_BUFFER 1024
 
 struct Redirection{
 
@@ -7,6 +8,9 @@ struct Redirection{
     int OUTPUT_REDIRECTION_FLAG;
     int INPUT_OPERAND_POSITION;
     int OUTPUT_OPERAND_POSITION;
+
+    char INPUT_OPERAND[MAX_BUFFER];
+    char OUTPUT_OPERAND[MAX_BUFFER];
 
 };
 
