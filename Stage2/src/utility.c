@@ -174,7 +174,14 @@ void runCommand(CommandFunction cmdFunc, Redirection redirection, char **pointer
         }
 
         else if (pid > 1){ // parent process
-            waitpid(pid ,NULL, 0);
+            int lastToken = *numOfTokens - 1;
+            if (strcmp(pointerToArgs[lastToken], "&") != 0)
+            {
+                waitpid(pid ,NULL, 0);
+            }      
+            else{  // If there is a &, wait for 1 second to get a prompt
+                sleep(1); 
+            }
 
         }
     }
