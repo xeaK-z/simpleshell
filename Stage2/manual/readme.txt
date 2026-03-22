@@ -42,6 +42,7 @@ echo <arg1> <arg2> <arg3> .. - Displays any given text which are given as argume
           <cmd> >> <arg>     - Append redirection operator. Arg takes in a file name. This operator redirects the 
                                output of the command to the file given. This results in appending the output of the
                                command to the end of the file. If the file does not exist it would create the file.
+                               
 -------------------------------------------------------------------------------------------------------------------------------
            
            Foreground /
@@ -54,7 +55,7 @@ echo <arg1> <arg2> <arg3> .. - Displays any given text which are given as argume
 
            Background        - Runs a command in the background by putting "&" at the end of the command line. 
              <cmd> &           It does not occupy the user screen/session. 
-             
+
 -------------------------------------------------------------------------------------------------------------------------------
 
            Environment 
