@@ -37,10 +37,11 @@ Redirection takeOutRedirectionFromTokensAndInitialize(char **args, int *numOfTok
     redirection.OUTPUT_REDIRECTION_FLAG = 0;
     redirection.APPEND_REDIRECTION_FLAG = 0;
     
-    for(int z = 0; z < *numOfTokens; ++z){
+    int tokenCount = *numOfTokens;
+    for(int z = 0; z < tokenCount; ++z){
+    if (args[z] == NULL) continue; 
     if(strcmp(args[z], "<") == 0){
         redirection.INPUT_REDIRECTION_FLAG = 1;
-        redirection.INPUT_OPERAND_POSITION = z+1;
         strcpy(redirection.INPUT_OPERAND, args[z+1]);
         args[z] = NULL;
         args[z+1] = NULL;
@@ -49,7 +50,6 @@ Redirection takeOutRedirectionFromTokensAndInitialize(char **args, int *numOfTok
     }
     else if (strcmp(args[z], ">") == 0){
         redirection.OUTPUT_REDIRECTION_FLAG = 1;
-        redirection.OUTPUT_OPERAND_POSITION = z+1;
         strcpy(redirection.OUTPUT_OPERAND, args[z+1]);
         args[z] = NULL;
         args[z+1] = NULL;

@@ -42,7 +42,7 @@ int main(int argc, char*argv[])
             {
             int x = 0;
             int *numOfTokens = &x;
-
+     
             createTokens(buffer, args, numOfTokens); // tokens are stored in args, numOfTokens keeps track of the number of tokens created.
             Redirection redirection = takeOutRedirectionFromTokensAndInitialize(args, numOfTokens);   // create Redirection object. Also clears out the tokens created for these operators and operands.             
             checkForCommandAndRun(pointerToArgs, numOfTokens, redirection);
