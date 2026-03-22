@@ -30,6 +30,26 @@ char *joinToken(char *strcatBuffer, int x, char **pointerToArgs, int readingFrom
 
 }   
 
+Redirection initializeRedirection(char **args, int *numOfTokens){
+    Redirection redirection;
+         
+    redirection.INPUT_REDIRECTION_FLAG = 0;
+    redirection.OUTPUT_REDIRECTION_FLAG = 0;
+    
+    for(int z = 0; z < *numOfTokens; ++z){
+    if(strcmp(args[z], "<") == 0){
+        redirection.INPUT_REDIRECTION_FLAG = 1;
+        redirection.INPUT_OPERAND_POSITION = z+1;
+    }
+    else if (strcmp(args[z], ">") == 0){
+        redirection.OUTPUT_REDIRECTION_FLAG = 1;
+        redirection.OUTPUT_OPERAND_POSITION = z+1;
+    }
+    }
+
+    return redirection;
+}
+
 void PrintEnvironStr(){
     int i;
         for (i = 0; environ[i] != NULL; i++)

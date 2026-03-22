@@ -9,7 +9,6 @@
 #define SEPARATOR " \n\t"
 #define MAX_ARGS 64
 
-
 extern char ** environ;
 
 int main(int argc, char*argv[])
@@ -36,12 +35,6 @@ int main(int argc, char*argv[])
 
         if(fgets(buffer, MAX_BUFFER, pFile))
         {
-            // Init
-            Redirection redirection;
-         
-            redirection.INPUT_REDIRECTION_FLAG = 0;
-            redirection.OUTPUT_REDIRECTION_FLAG = 0;
-            
             char *args[MAX_ARGS] = {NULL}; 
             pointerToArgs = args;
               
@@ -51,17 +44,7 @@ int main(int argc, char*argv[])
             int *numOfTokens = &x;
 
             createTokens(buffer, args, numOfTokens); // tokens are stored in args, numOfTokens keeps track of the number of tokens created.
-            
-            for(int z = 0; z < *numOfTokens; ++z){
-                if(strcmp(args[z], "<") == 0){
-                    redirection.INPUT_REDIRECTION_FLAG = 1;
-                    redirection.INPUT_OPERAND_POSITION = z+1;
-                }
-                else if (strcmp(args[z], ">") == 0){
-                    redirection.OUTPUT_REDIRECTION_FLAG = 1;
-                    redirection.OUTPUT_OPERAND_POSITION = z+1;
-                }
-            }
+            Redirection redirection = initializeRedirection(args, numOfTokens);   // create Redirection object.
 
             executeInternalCommand(pointerToArgs, numOfTokens, redirection);
            
@@ -70,5 +53,3 @@ int main(int argc, char*argv[])
     
     }
 }
-
-

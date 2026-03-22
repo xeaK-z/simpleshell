@@ -23,6 +23,7 @@ char *joinToken(char *strcatBuffer, int x, char **pointerToArgs, int readingFrom
 void returnCommandToDisplayHelpManual(char *command);
 void displayTooManyArgsError();
 void displayPrompt();
+Redirection initializeRedirection(char **args, int *numOfTokens);
 void executeInternalCommand(char **pointerToArgs, int *numOfTokens, Redirection redirection);
 void IfFlagOnChangeSTDOutToFile(Redirection redirection, char **pointerToArgs);
 void IfFlagOnChangeSTDInToFile(Redirection redirection, char **pointerToArgs);
