@@ -54,6 +54,7 @@ echo <arg1> <arg2> <arg3> .. - Displays any given text which are given as argume
 
            Background        - Runs a command in the background by putting "&" at the end of the command line. 
              <cmd> &           It does not occupy the user screen/session. 
+             
 -------------------------------------------------------------------------------------------------------------------------------
 
            Environment 
@@ -63,5 +64,5 @@ echo <arg1> <arg2> <arg3> .. - Displays any given text which are given as argume
               
              PWD             - Contains the current working directory.
 
-             
+
            
