@@ -211,12 +211,48 @@ void handleDir(int *numOfTokens, char **pointerToArgs, Redirection Redirection){
     }
 }
 
+void handleCD(int *numOfTokens, char **pointerToArgs, Redirection redirection){
+    if (pointerToArgs[2]){
+        displayTooManyArgsError();
+    }      
+    
+    else if (pointerToArgs[1]){
+        ChangeDirTo(pointerToArgs[1]);
+    }
+    
+    else{
+        PrintCurrDir();
+    }
+}
+
+void handleEnviron(int *numOfTokens, char **pointerToArgs, Redirection redirection){
+    if(!pointerToArgs[1]){ PrintEnvironStr(); }
+    else{ displayTooManyArgsError(); } 
+}
+
+void handlePause(int *numOfTokens, char **pointerToArgs, Redirection redirection){
+    if(!pointerToArgs[1]) {
+    getpass("Press enter to continue...");
+        }
+    else{ displayTooManyArgsError(); }
+}
+
+void handleClr(int *numOfTokens, char **pointerToArgs, Redirection redirection){
+     if (!pointerToArgs[1])
+     { system("clear"); }
+     else{ displayTooManyArgsError(); }  
+}
+
+void handleQuit(int *numOfTokens, char **pointerToArgs, Redirection redirection){
+    if(!pointerToArgs[1]){ exit(0); }
+    else{ displayTooManyArgsError(); }
+}
+
 void checkForCommandAndRun(char **pointerToArgs, int *numOfTokens, Redirection redirection)
 {   
     if(strcmp(pointerToArgs[0], "quit") == 0)
             {
-                if(!pointerToArgs[1]){ exit(0); }
-                else{ displayTooManyArgsError(); }
+                runCommand(handleQuit, redirection, pointerToArgs, numOfTokens);
             }
 
             else if (strcmp(pointerToArgs[0], "help") == 0)
@@ -226,9 +262,7 @@ void checkForCommandAndRun(char **pointerToArgs, int *numOfTokens, Redirection r
 
             else if (strcmp(pointerToArgs[0], "clr") == 0)
                 {   
-                    if (!pointerToArgs[1])
-                    { system("clear"); }
-                    else{ displayTooManyArgsError(); }                    
+                 runCommand(handleClr, redirection, pointerToArgs, numOfTokens);                 
                 }
     
             else if(strcmp(pointerToArgs[0], "echo") == 0 ){
@@ -242,31 +276,17 @@ void checkForCommandAndRun(char **pointerToArgs, int *numOfTokens, Redirection r
 
             else if(strcmp(pointerToArgs[0], "cd") == 0)
             {
-                if (pointerToArgs[2]){
-                    displayTooManyArgsError();
-                }      
-                
-                else if (pointerToArgs[1]){
-                    ChangeDirTo(pointerToArgs[1]);
-                }
-                
-                else{
-                    PrintCurrDir();
-                }
+                runCommand(handleCD, redirection, pointerToArgs, numOfTokens);
             }
 
             else if(strcmp(pointerToArgs[0], "environ") == 0)
             {
-                if(!pointerToArgs[1]){ PrintEnvironStr(); }
-                else{ displayTooManyArgsError(); }                        
+                runCommand(handleEnviron, redirection, pointerToArgs, numOfTokens);                       
             }
 
             else if (strcmp(pointerToArgs[0], "pause") == 0)
             {
-                if(!pointerToArgs[1]) {
-                getpass("Press enter to continue...");
-                 }
-                else{ displayTooManyArgsError(); }
+                runCommand(handlePause, redirection, pointerToArgs, numOfTokens);
                 
             }
             else{ // Command is external
