@@ -13,41 +13,39 @@ extern char ** environ;
 
 int main(int argc, char*argv[])
 {
-    char **pointerToArgs;
-    char buffer[MAX_BUFFER];  
+    char line[MAX_BUFFER];  
     // Initilization
-    FILE *pFile = stdin;  // Default the file pointer to standard input
-    changeShellEnviron(argv[0]); // Change shell environment variable to full path of the executable shell program.
+    FILE *input = stdin;  // Default the file pointer to standard input
+    set_shell_env(argv[0]); // Change shell environment variable to full path of the executable shell program.
     
     if(argv[1]){ 
-        pFile = fopen(argv[1], "r"); 
+        input = fopen(argv[1], "r"); 
 
-        if(!pFile){  // check if file was valid
+        if(!input){  // check if file was valid
             printf("ERROR : File %s is invalid\n", argv[1]);
             exit(1);}
     }
     
-    while(!feof(pFile)){
-        if (pFile == stdin)
+    while(!feof(input)){
+        if (input == stdin)
         {
-            displayPrompt();
+            display_prompt();
         }
 
-        if(fgets(buffer, MAX_BUFFER, pFile))
+        if(fgets(line, MAX_BUFFER, input))
         {
             char *args[MAX_ARGS] = {NULL}; 
-            pointerToArgs = args;
               
-            if (strcmp(buffer, "\n") != 0) // Checks if you have something written down rather than just pressing enter.
+            if (strcmp(line, "\n") != 0) // Checks if you have something written down rather than just pressing enter.
             {
-            int x = 0;
-            int *numOfTokens = &x;
+            int count = 0;
+            int *arg_count = &count;
             int error = 0;
      
-            createTokens(buffer, args, numOfTokens); // tokens are stored in args, numOfTokens keeps track of the number of tokens created.
-            Redirection redirection = takeOutRedirectionFromTokensAndInitialize(args, numOfTokens, &error);   // create Redirection object. Also clears out the tokens created for these operators and operands.             
+            tokenize(line, args, arg_count); // tokens are stored in args, arg_count keeps track of the number of tokens created.
+            Redirection redirection = parse_redirection(args, arg_count, &error);   // create Redirection object. Also clears out the tokens created for these operators and operands.             
             if(!error){
-               checkForCommandAndRun(pointerToArgs, numOfTokens, redirection);
+               dispatch_command(args, arg_count, redirection);
             }
             else{
                 printf("ERROR: Provide an operand for redirection operators. Refer to the user manual for help.\n");
