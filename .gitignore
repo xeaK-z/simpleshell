@@ -1,4 +1,4 @@
-firstshell
-firstshell.exe
-firstshell
+# Build output
+Stage2/bin/simpleshell
+*.o
 *.exe
