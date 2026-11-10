@@ -27,18 +27,13 @@ int main(int argc, char*argv[])
 
         if(fgets(line, MAX_BUFFER, input))
         {
-            char *args[MAX_ARGS] = {NULL}; 
-              
             if (strcmp(line, "\n") != 0) // Checks if you have something written down rather than just pressing enter.
             {
-            int count = 0;
-            int *arg_count = &count;
-            int error = 0;
+            Command cmd = {0};
      
-            tokenize(line, args, arg_count); // tokens are stored in args, arg_count keeps track of the number of tokens created.
-            Redirection redirection = parse_redirection(args, arg_count, &error);   // create Redirection object. Also clears out the tokens created for these operators and operands.             
-            if(!error){
-               dispatch_command(args, arg_count, redirection);
+            tokenize(line, cmd.args, &cmd.arg_count); // tokens are stored in cmd.args, cmd.arg_count keeps track of the number of tokens created.
+            if(parse_redirection(&cmd)){   // fills in cmd.redirection. Also clears out the tokens created for these operators and operands.
+               dispatch_command(&cmd);
             }
             else{
                 printf("ERROR: Provide an operand for redirection operators. Refer to the user manual for help.\n");
