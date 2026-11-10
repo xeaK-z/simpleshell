@@ -1,15 +1,18 @@
 #include <stdio.h>
-#include <string.h>
 #include <stdlib.h>
-#include <unistd.h>
-#include "simpleshell.h"
+#include <string.h>
 #include <sys/wait.h>
+#include <unistd.h>
+
+#include "simpleshell.h"
 
 #define SEPARATOR " \n\t"
-#define MAX_BUFFER 1024
-#define MAX_ARGS 64
 
-extern char ** environ;
+extern char **environ;
+
+typedef void (*CommandFunction)(int *arg_count, char **args, Redirection redirection);
+
+void build_exec_args(char **exec_args, char **args, int *arg_count, Redirection redirection);
 
 char *join_args(char *out, int count, char **args, int reading_from_file)
 {
@@ -82,13 +85,13 @@ Redirection parse_redirection(char **args, int *arg_count, int *error){
     return redirection;
 }
 
-void print_environ(){
+void print_environ(void){
     int i;
         for (i = 0; environ[i] != NULL; i++)
             printf("%s\n", environ[i]);
 }
 
-void print_cwd()
+void print_cwd(void)
 {
     char cwd[1024];
     getcwd(cwd, sizeof(cwd));
@@ -137,12 +140,12 @@ void build_help_command(char *command)
     sprintf(command, "cd $(dirname '%s') && cat ../manual/readme.txt | more", path);
 }
 
-void print_too_many_args()
+void print_too_many_args(void)
 {
     printf("ERROR : too many arguments given\n");
 }
 
-void display_prompt()
+void display_prompt(void)
 {
     char prompt[1030];
     char cwd[1024];

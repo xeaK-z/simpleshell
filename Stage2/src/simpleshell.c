@@ -1,15 +1,8 @@
 #include <stdio.h>
-#include <string.h>
 #include <stdlib.h>
-#include <unistd.h>
+#include <string.h>
 
 #include "simpleshell.h"
-
-#define MAX_BUFFER 1024
-#define SEPARATOR " \n\t"
-#define MAX_ARGS 64
-
-extern char ** environ;
 
 int main(int argc, char*argv[])
 {
