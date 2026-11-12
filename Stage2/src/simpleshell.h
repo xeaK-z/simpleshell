@@ -6,13 +6,12 @@
 #define MAX_BUFFER 1024
 #define MAX_ARGS   64
 
+/* Redirect targets. Each is NULL when that redirect is absent; otherwise it
+   points into the input line, so a Command must not outlive that line. */
 typedef struct Redirection {
-    bool has_input;
-    bool has_output;
-    bool has_append;
-    char input_file[MAX_BUFFER];
-    char output_file[MAX_BUFFER];
-    char append_file[MAX_BUFFER];
+    const char *input_file;    /* < file  */
+    const char *output_file;   /* > file  */
+    const char *append_file;   /* >> file */
 } Redirection;
 
 typedef struct Command {
