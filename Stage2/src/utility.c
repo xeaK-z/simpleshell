@@ -11,69 +11,69 @@
 
 extern char ** environ;
 
-char *joinToken(char *strcatBuffer, int x, char **pointerToArgs, int readingFromFile)
+char *join_args(char *out, int count, char **args, int reading_from_file)
 {
     int i;
-    if(readingFromFile == 1)
+    if(reading_from_file == 1)
     {
         i = 0;
     }
     else{
         i = 1;
     }
-    for(; i < x; ++i)
+    for(; i < count; ++i)
 {
-        strcat(strcatBuffer, pointerToArgs[i]);
-        strcat(strcatBuffer, " ");
+        strcat(out, args[i]);
+        strcat(out, " ");
 }
-    return strcatBuffer;
+    return out;
 
 }   
 
-Redirection takeOutRedirectionFromTokensAndInitialize(char **args, int *numOfTokens, int *error){
+Redirection parse_redirection(char **args, int *arg_count, int *error){
     Redirection redirection;
          
-    redirection.INPUT_REDIRECTION_FLAG = 0;
-    redirection.OUTPUT_REDIRECTION_FLAG = 0;
-    redirection.APPEND_REDIRECTION_FLAG = 0;
+    redirection.has_input = 0;
+    redirection.has_output = 0;
+    redirection.has_append = 0;
     
-    int tokenCount = *numOfTokens;
-    for(int z = 0; z < tokenCount; ++z){
-    if (args[z] == NULL) continue; 
-    if(strcmp(args[z], "<") == 0){
-        if (args[z+1] == NULL ){
+    int token_count = *arg_count;
+    for(int i = 0; i < token_count; ++i){
+    if (args[i] == NULL) continue; 
+    if(strcmp(args[i], "<") == 0){
+        if (args[i+1] == NULL ){
             *error = 1;
             break;
         }
-        redirection.INPUT_REDIRECTION_FLAG = 1;
-        strcpy(redirection.INPUT_OPERAND, args[z+1]);
-        args[z] = NULL;
-        args[z+1] = NULL;
-        *numOfTokens -= 2;
+        redirection.has_input = 1;
+        strcpy(redirection.input_file, args[i+1]);
+        args[i] = NULL;
+        args[i+1] = NULL;
+        *arg_count -= 2;
         
     }
-    else if (strcmp(args[z], ">") == 0){
-        if (args[z+1] == NULL ){
+    else if (strcmp(args[i], ">") == 0){
+        if (args[i+1] == NULL ){
             *error = 1;
             break;
         }
-        redirection.OUTPUT_REDIRECTION_FLAG = 1;
-        strcpy(redirection.OUTPUT_OPERAND, args[z+1]);
-        args[z] = NULL;
-        args[z+1] = NULL;
-        *numOfTokens -= 2;
+        redirection.has_output = 1;
+        strcpy(redirection.output_file, args[i+1]);
+        args[i] = NULL;
+        args[i+1] = NULL;
+        *arg_count -= 2;
     }
     
-    else if (strcmp(args[z], ">>") == 0){
-        if (args[z+1] == NULL ){
+    else if (strcmp(args[i], ">>") == 0){
+        if (args[i+1] == NULL ){
             *error = 1;
             break;
         }
-        redirection.APPEND_REDIRECTION_FLAG = 1;
-        strcpy(redirection.APPEND_OPERAND, args[z+1]);
-        args[z] = NULL;
-        args[z+1] = NULL;
-        *numOfTokens -= 2;
+        redirection.has_append = 1;
+        strcpy(redirection.append_file, args[i+1]);
+        args[i] = NULL;
+        args[i+1] = NULL;
+        *arg_count -= 2;
 
     }
 
@@ -82,128 +82,128 @@ Redirection takeOutRedirectionFromTokensAndInitialize(char **args, int *numOfTok
     return redirection;
 }
 
-void PrintEnvironStr(){
+void print_environ(){
     int i;
         for (i = 0; environ[i] != NULL; i++)
             printf("%s\n", environ[i]);
 }
 
-void PrintCurrDir()
+void print_cwd()
 {
-    char currentDir[1024];
-    getcwd(currentDir, sizeof(currentDir));
-    printf("Current Directory: %s\n", currentDir);
+    char cwd[1024];
+    getcwd(cwd, sizeof(cwd));
+    printf("Current Directory: %s\n", cwd);
 }
 
-void ChangeDirTo(char*arg)
+void change_dir(char*path)
 {
-    char currentDir[1024];
-    if(chdir(arg) == 0)
+    char cwd[1024];
+    if(chdir(path) == 0)
     {        
-        getcwd(currentDir, sizeof(currentDir));
-        setenv("PWD", currentDir, 1);
+        getcwd(cwd, sizeof(cwd));
+        setenv("PWD", cwd, 1);
     }
     else{
-        printf("The directory '%s' does not exist!\n", arg);
+        printf("The directory '%s' does not exist!\n", path);
     }
 }
 
-void createTokens(char *strToReadFrom, char**args, int*numOfTokens){
-    char *token = strtok(strToReadFrom, SEPARATOR);
-    int x = 0;
-    args[x] = token;
+void tokenize(char *line, char**args, int*arg_count){
+    char *token = strtok(line, SEPARATOR);
+    int count = 0;
+    args[count] = token;
 
     while(token != NULL)
     {
-        x = x + 1;
+        count = count + 1;
         token = strtok(NULL, SEPARATOR);
-        args[x] = token;
+        args[count] = token;
         
     }
 
-    *numOfTokens = x;
+    *arg_count = count;
 }
 
-void changeShellEnviron(char *arg)
+void set_shell_env(char *program_path)
 {
-    char fullpath[1024];
-    realpath(arg, fullpath); // get the absolute full path of arg and store into fullpath
-    setenv("SHELL", fullpath, 1);
+    char full_path[1024];
+    realpath(program_path, full_path); // get the absolute full path of program_path and store into full_path
+    setenv("SHELL", full_path, 1);
 }
 
-void returnCommandToDisplayHelpManual(char *command)
+void build_help_command(char *command)
 {
     char *path = getenv("SHELL");
     sprintf(command, "cd $(dirname '%s') && cat ../manual/readme.txt | more", path);
 }
 
-void displayTooManyArgsError()
+void print_too_many_args()
 {
     printf("ERROR : too many arguments given\n");
 }
 
-void displayPrompt()
+void display_prompt()
 {
     char prompt[1030];
-    char currentDir[1024];
-    getcwd(currentDir, sizeof(currentDir));
-    sprintf(prompt, "%s ==>", currentDir);
+    char cwd[1024];
+    getcwd(cwd, sizeof(cwd));
+    sprintf(prompt, "%s ==>", cwd);
     fputs(prompt, stdout);
 }
 
-void if_flag_on_redirect_stdout_to_file_for_write(Redirection redirection, char **pointerToArgs){
-    if (redirection.OUTPUT_REDIRECTION_FLAG == 1)
+void apply_output_redirect(Redirection redirection, char **args){
+    if (redirection.has_output == 1)
     {
-        freopen(redirection.OUTPUT_OPERAND, "w", stdout);
+        freopen(redirection.output_file, "w", stdout);
     }
 }
 
-void if_flag_on_redirect_stdin_from_file(Redirection redirection, char **pointerToArgs){
-    if (redirection.INPUT_REDIRECTION_FLAG == 1){
-        if (access(redirection.INPUT_OPERAND, F_OK) == 0){ // check if file exists.
-        freopen(redirection.INPUT_OPERAND, "r", stdin);
+void apply_input_redirect(Redirection redirection, char **args){
+    if (redirection.has_input == 1){
+        if (access(redirection.input_file, F_OK) == 0){ // check if file exists.
+        freopen(redirection.input_file, "r", stdin);
         }
         else{
-            printf("ERROR : File %s does not exist\n", redirection.INPUT_OPERAND);
+            printf("ERROR : File %s does not exist\n", redirection.input_file);
             exit(1);
         }
     }
 }
 
-void if_flag_on_redirect_stdout_to_file_for_append(Redirection redirection){
-    if (redirection.APPEND_REDIRECTION_FLAG == 1){
-        freopen(redirection.APPEND_OPERAND, "a", stdout);
+void apply_append_redirect(Redirection redirection){
+    if (redirection.has_append == 1){
+        freopen(redirection.append_file, "a", stdout);
     }
 }
 
-void handleHelp(int *numOfTokens, char **pointerToArgs, Redirection redirection){
-    if(!pointerToArgs[1]){
+void builtin_help(int *arg_count, char **args, Redirection redirection){
+    if(!args[1]){
     char command[MAX_BUFFER];
-    returnCommandToDisplayHelpManual(command);                
+    build_help_command(command);                
     system(command);
     }
     
-    else{ displayTooManyArgsError(); }
+    else{ print_too_many_args(); }
 }
 
-void runCommand(CommandFunction cmdFunc, Redirection redirection, char **pointerToArgs, int *numOfTokens, int commandIsExternal){  // Base template of running a command. This uses the strategy design pattern.
-    int has_redirection = redirection.INPUT_REDIRECTION_FLAG == 1 || redirection.OUTPUT_REDIRECTION_FLAG == 1 || redirection.APPEND_REDIRECTION_FLAG;
-    if(has_redirection || commandIsExternal){
+void run_command(CommandFunction fn, Redirection redirection, char **args, int *arg_count, int is_external){  // Base template of running a command. This uses the strategy design pattern.
+    int has_redirection = redirection.has_input == 1 || redirection.has_output == 1 || redirection.has_append;
+    if(has_redirection || is_external){
         pid_t pid = fork();
 
         if (pid == 0){ // child process    
         setenv("parent", getenv("SHELL"), 1);  
-        if_flag_on_redirect_stdin_from_file(redirection, pointerToArgs);      
-        if_flag_on_redirect_stdout_to_file_for_write(redirection, pointerToArgs);
-        if_flag_on_redirect_stdout_to_file_for_append(redirection);
-        cmdFunc(numOfTokens, pointerToArgs, redirection);
+        apply_input_redirect(redirection, args);      
+        apply_output_redirect(redirection, args);
+        apply_append_redirect(redirection);
+        fn(arg_count, args, redirection);
         exit(0);
                         
         }
 
         else if (pid > 1){ // parent process
-            int lastToken = *numOfTokens - 1;
-            if (strcmp(pointerToArgs[lastToken], "&") != 0)
+            int last_token = *arg_count - 1;
+            if (strcmp(args[last_token], "&") != 0)
             {
                 waitpid(pid ,NULL, 0);
             }      
@@ -214,50 +214,50 @@ void runCommand(CommandFunction cmdFunc, Redirection redirection, char **pointer
         }
     }
     else{
-        cmdFunc(numOfTokens, pointerToArgs, redirection);
+        fn(arg_count, args, redirection);
     }
 }
 
-void handleEcho(int *numOfTokens, char **pointerToArgs, Redirection redirection){
-    int readingFromFile = 0;
-    char buffer[MAX_BUFFER];
-    char *tokens[MAX_ARGS] = {NULL}; 
-    int x = 0;
-    int *numOfT = &x;
+void builtin_echo(int *arg_count, char **args, Redirection redirection){
+    int reading_from_file = 0;
+    char line[MAX_BUFFER];
+    char *file_args[MAX_ARGS] = {NULL}; 
+    int file_count = 0;
+    int *file_arg_count = &file_count;
 
-    if (redirection.INPUT_REDIRECTION_FLAG == 1){
-        readingFromFile = 1;
+    if (redirection.has_input == 1){
+        reading_from_file = 1;
 
         while(!feof(stdin)){
-        if(fgets(buffer, MAX_BUFFER, stdin)){
-            createTokens(buffer, tokens, numOfT);
+        if(fgets(line, MAX_BUFFER, stdin)){
+            tokenize(line, file_args, file_arg_count);
         }
 
     }
     }
         
-    char strCatBuffer2[MAX_BUFFER] = "";
-    if (redirection.INPUT_REDIRECTION_FLAG == 1)
+    char out[MAX_BUFFER] = "";
+    if (redirection.has_input == 1)
     {
         
-        joinToken(strCatBuffer2, *numOfT, tokens, readingFromFile);
+        join_args(out, *file_arg_count, file_args, reading_from_file);
         
     }
     else{
-        joinToken(strCatBuffer2, *numOfTokens, pointerToArgs, readingFromFile);
+        join_args(out, *arg_count, args, reading_from_file);
     }
     
-    printf("%s\n", strCatBuffer2);
+    printf("%s\n", out);
 }
 
-void handleDir(int *numOfTokens, char **pointerToArgs, Redirection Redirection){
-    if (pointerToArgs[2]){
-        displayTooManyArgsError();
+void builtin_dir(int *arg_count, char **args, Redirection redirection){
+    if (args[2]){
+        print_too_many_args();
     }
-    else if (pointerToArgs[1])
+    else if (args[1])
     {
         char cmd[MAX_BUFFER];
-        sprintf(cmd, "ls -al %s", pointerToArgs[1]);  // Here create the bash command to be used for listing files of a directory
+        sprintf(cmd, "ls -al %s", args[1]);  // Here create the bash command to be used for listing files of a directory
         system(cmd);
     }
     else{
@@ -265,113 +265,113 @@ void handleDir(int *numOfTokens, char **pointerToArgs, Redirection Redirection){
     }
 }
 
-void handleCD(int *numOfTokens, char **pointerToArgs, Redirection redirection){
-    if (pointerToArgs[2]){
-        displayTooManyArgsError();
+void builtin_cd(int *arg_count, char **args, Redirection redirection){
+    if (args[2]){
+        print_too_many_args();
     }      
     
-    else if (pointerToArgs[1]){
-        ChangeDirTo(pointerToArgs[1]);
+    else if (args[1]){
+        change_dir(args[1]);
     }
     
     else{
-        PrintCurrDir();
+        print_cwd();
     }
 }
 
-void handleEnviron(int *numOfTokens, char **pointerToArgs, Redirection redirection){
-    if(!pointerToArgs[1]){ PrintEnvironStr(); }
-    else{ displayTooManyArgsError(); } 
+void builtin_environ(int *arg_count, char **args, Redirection redirection){
+    if(!args[1]){ print_environ(); }
+    else{ print_too_many_args(); } 
 }
 
-void handlePause(int *numOfTokens, char **pointerToArgs, Redirection redirection){
-    if(!pointerToArgs[1]) {
+void builtin_pause(int *arg_count, char **args, Redirection redirection){
+    if(!args[1]) {
     getpass("Press enter to continue...");
         }
-    else{ displayTooManyArgsError(); }
+    else{ print_too_many_args(); }
 }
 
-void handleClr(int *numOfTokens, char **pointerToArgs, Redirection redirection){
-     if (!pointerToArgs[1])
+void builtin_clr(int *arg_count, char **args, Redirection redirection){
+     if (!args[1])
      { system("clear"); }
-     else{ displayTooManyArgsError(); }  
+     else{ print_too_many_args(); }  
 }
 
-void handleQuit(int *numOfTokens, char **pointerToArgs, Redirection redirection){
-    if(!pointerToArgs[1]){ exit(0); }
-    else{ displayTooManyArgsError(); }
+void builtin_quit(int *arg_count, char **args, Redirection redirection){
+    if(!args[1]){ exit(0); }
+    else{ print_too_many_args(); }
 }
 
 
-void handleExternalCommand(int *numOfTokens, char **pointerToArgs, Redirection redirection){
-    char *args[MAX_ARGS] = {NULL};
-    createArgsForExternalCommand(args, pointerToArgs, numOfTokens, redirection);
+void run_external(int *arg_count, char **args, Redirection redirection){
+    char *exec_args[MAX_ARGS] = {NULL};
+    build_exec_args(exec_args, args, arg_count, redirection);
     
-    execvp(pointerToArgs[0], args);
-    printf("%s is an invalid command. \n", pointerToArgs[0]);
+    execvp(args[0], exec_args);
+    printf("%s is an invalid command. \n", args[0]);
 }
 
-void checkForCommandAndRun(char **pointerToArgs, int *numOfTokens, Redirection redirection)
+void dispatch_command(char **args, int *arg_count, Redirection redirection)
 {   
-    int isInternal = 0;
-    int isExternal = 1;
-    if(strcmp(pointerToArgs[0], "quit") == 0)
+    int is_internal = 0;
+    int is_external = 1;
+    if(strcmp(args[0], "quit") == 0)
             {
-                runCommand(handleQuit, redirection, pointerToArgs, numOfTokens, isInternal);
+                run_command(builtin_quit, redirection, args, arg_count, is_internal);
             }
 
-            else if (strcmp(pointerToArgs[0], "help") == 0)
+            else if (strcmp(args[0], "help") == 0)
             {  
-                runCommand(handleHelp, redirection, pointerToArgs, numOfTokens, isInternal);          
+                run_command(builtin_help, redirection, args, arg_count, is_internal);          
             }
 
-            else if (strcmp(pointerToArgs[0], "clr") == 0)
+            else if (strcmp(args[0], "clr") == 0)
                 {   
-                 runCommand(handleClr, redirection, pointerToArgs, numOfTokens, isInternal);                 
+                 run_command(builtin_clr, redirection, args, arg_count, is_internal);                 
                 }
     
-            else if(strcmp(pointerToArgs[0], "echo") == 0 ){
-                runCommand(handleEcho, redirection, pointerToArgs, numOfTokens, isInternal);
+            else if(strcmp(args[0], "echo") == 0 ){
+                run_command(builtin_echo, redirection, args, arg_count, is_internal);
             }
 
-            else if (strcmp(pointerToArgs[0], "dir") == 0)
+            else if (strcmp(args[0], "dir") == 0)
             {   
-                runCommand(handleDir, redirection, pointerToArgs, numOfTokens, isInternal);        
+                run_command(builtin_dir, redirection, args, arg_count, is_internal);        
             }
 
-            else if(strcmp(pointerToArgs[0], "cd") == 0)
+            else if(strcmp(args[0], "cd") == 0)
             {
-                runCommand(handleCD, redirection, pointerToArgs, numOfTokens, isInternal);
+                run_command(builtin_cd, redirection, args, arg_count, is_internal);
             }
 
-            else if(strcmp(pointerToArgs[0], "environ") == 0)
+            else if(strcmp(args[0], "environ") == 0)
             {
-                runCommand(handleEnviron, redirection, pointerToArgs, numOfTokens, isInternal);                       
+                run_command(builtin_environ, redirection, args, arg_count, is_internal);                       
             }
 
-            else if (strcmp(pointerToArgs[0], "pause") == 0)
+            else if (strcmp(args[0], "pause") == 0)
             {
-                runCommand(handlePause, redirection, pointerToArgs, numOfTokens, isInternal);
+                run_command(builtin_pause, redirection, args, arg_count, is_internal);
                 
             }
             else{ // Command is external
-                runCommand(handleExternalCommand, redirection, pointerToArgs, numOfTokens, isExternal);        
+                run_command(run_external, redirection, args, arg_count, is_external);        
             }
 }
 
-void createArgsForExternalCommand(char **args, char **pointerToArgs, int *numOfTokens, Redirection redirection){
-    args[0] = pointerToArgs[0];
-    int y = 1;
-    for(int x = 1; x < *numOfTokens; x++)
+void build_exec_args(char **exec_args, char **args, int *arg_count, Redirection redirection){
+    exec_args[0] = args[0];
+    int j = 1;
+    for(int i = 1; i < *arg_count; i++)
     {
-        int currentElementIsNotAnOperatorOrOperand = strcmp(pointerToArgs[x], "<") != 0 && strcmp(pointerToArgs[x], ">") != 0 && strcmp(pointerToArgs[x], "&") != 0;
+        int is_plain_arg = strcmp(args[i], "<") != 0 && strcmp(args[i], ">") != 0 && strcmp(args[i], "&") != 0;
 
-        if(currentElementIsNotAnOperatorOrOperand){
-            args[y] = pointerToArgs[x];
-            y = y + 1;
+        if(is_plain_arg){
+            exec_args[j] = args[i];
+            j = j + 1;
         }
     }
-    args[y + 1] = NULL;
+    exec_args[j + 1] = NULL;
     
 }
 
