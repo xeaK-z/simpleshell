@@ -1,6 +1,6 @@
 # simpleshell
 
-simpleshell is a small command-line shell written in C, built as an individual project for the CSC1021 Operating Systems module. It reads a line, splits it into words, and either runs a built-in command or starts another program. It supports input and output redirection, background execution and running commands from a file.
+simpleshell is a small command-line shell written in C. It reads a line, splits it into words, and either runs a built-in command or starts another program. It supports input and output redirection, background execution and running commands from a file.
 
 The main loop is in `src/simpleshell.c`, the parsing and command code is in `src/utility.c`, and the shared types are in `src/simpleshell.h`. The text shown by `help` is `manual/readme.txt`.
 
@@ -177,17 +177,3 @@ It is also why built-ins are forked when they are redirected. If `echo hi > file
 ### Handling errors
 
 Errors have to be handled in the process where they happen. If the file after `<` does not exist, `apply_input_redirect` prints a message and calls `exit(1)`. That is safe because it is running in the child, so only that command ends and the shell shows its next prompt. A failed `chdir` happens in the shell itself, so `change_dir` checks the return value and prints a message without exiting. A redirection with no file name is caught by `parse_redirection` before any process is created. If a batch file cannot be opened, there is nothing to run, so `main` exits with status 1.
-
-## Limitations
-
-I checked these against the current code. The first three follow directly from the concepts above.
-
-- **Background children are not reaped.** The shell never calls `waitpid` for a command run with `&`, so on Linux it stays as a zombie after it finishes, visible as `<defunct>` in `ps`, until the shell exits. The usual fix is to call `waitpid(-1, NULL, WNOHANG)` in the loop, or to handle `SIGCHLD`.
-- **`fork` copies unflushed output.** `printf` stores text in a user-space buffer before writing it. On a terminal, the buffer is flushed often enough for this not to show. If the shell's output goes to a file or pipe, text can still be in the buffer at `fork`, so the child has a copy, and it is printed twice if both processes flush it. Calling `fflush(stdout)` before `fork` would fix this.
-- **Batch files should end with `quit`.** A file's read position is shared between parent and child after `fork`. When a child ends through `exit` and not `exec` (a redirected built-in, or a command that was not found), glibc's clean-up moves that shared position back to the line the child had reached. The shell can then read the remaining lines a second time. `quit` stops it before that happens. Using `_exit` in the child, after flushing its output, would avoid the problem.
-- **No signal handling or job control.** The shell and its children are in the same process group, so Ctrl-C stops the shell as well as the command it is running.
-- **`&` only works properly with external programs.** Built-ins without a redirection run in the shell itself, so `echo hi &` prints `hi &`.
-- **Some input crashes the shell.** Removing a redirection leaves `NULL` gaps in the argument list, and later code passes them to `strcmp`. `sleep 5 > out.txt &` and a line starting with a redirection both cause a segmentation fault. So does a line containing only spaces, because it has no first word to compare.
-- **Unchecked failures.** The results of `fork` and `freopen` are not checked. If an output file cannot be opened, the output is lost without a message.
-- **`echo < file` prints only the last line of the file.** Each line it reads replaces the one before.
-- **Simple parsing.** There are no pipes, quotes, wildcards or variable expansion. Lines are limited to 1023 characters and there is no check for more than 63 words.
