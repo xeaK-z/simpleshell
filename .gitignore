@@ -1,4 +1,4 @@
 # Build output
-Stage2/bin/simpleshell
+bin/simpleshell
 *.o
 *.exe
