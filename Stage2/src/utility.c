@@ -10,79 +10,65 @@
 
 extern char **environ;
 
-typedef void (*CommandFunction)(int *arg_count, char **args, Redirection redirection);
+typedef void (*CommandFunction)(const Command *cmd);
 
-void build_exec_args(char **exec_args, char **args, int *arg_count, Redirection redirection);
+void build_exec_args(char **exec_args, const Command *cmd);
 
-char *join_args(char *out, int count, char **args, int reading_from_file)
+void join_args(char *out, char *const *args, int start, int count)
 {
-    int i;
-    if(reading_from_file == 1)
-    {
-        i = 0;
-    }
-    else{
-        i = 1;
-    }
-    for(; i < count; ++i)
+    for(int i = start; i < count; ++i)
 {
         strcat(out, args[i]);
         strcat(out, " ");
 }
-    return out;
 
 }   
 
-Redirection parse_redirection(char **args, int *arg_count, int *error){
-    Redirection redirection;
+bool parse_redirection(Command *cmd){
+    Redirection *r = &cmd->redirection;
          
-    redirection.has_input = 0;
-    redirection.has_output = 0;
-    redirection.has_append = 0;
+    *r = (Redirection){0};
     
-    int token_count = *arg_count;
+    int token_count = cmd->arg_count;
     for(int i = 0; i < token_count; ++i){
-    if (args[i] == NULL) continue; 
-    if(strcmp(args[i], "<") == 0){
-        if (args[i+1] == NULL ){
-            *error = 1;
-            break;
+    if (cmd->args[i] == NULL) continue;
+    if(strcmp(cmd->args[i], "<") == 0){
+        if (cmd->args[i+1] == NULL ){
+            return false;
         }
-        redirection.has_input = 1;
-        strcpy(redirection.input_file, args[i+1]);
-        args[i] = NULL;
-        args[i+1] = NULL;
-        *arg_count -= 2;
+        r->has_input = true;
+        strcpy(r->input_file, cmd->args[i+1]);
+        cmd->args[i] = NULL;
+        cmd->args[i+1] = NULL;
+        cmd->arg_count -= 2;
         
     }
-    else if (strcmp(args[i], ">") == 0){
-        if (args[i+1] == NULL ){
-            *error = 1;
-            break;
+    else if (strcmp(cmd->args[i], ">") == 0){
+        if (cmd->args[i+1] == NULL ){
+            return false;
         }
-        redirection.has_output = 1;
-        strcpy(redirection.output_file, args[i+1]);
-        args[i] = NULL;
-        args[i+1] = NULL;
-        *arg_count -= 2;
+        r->has_output = true;
+        strcpy(r->output_file, cmd->args[i+1]);
+        cmd->args[i] = NULL;
+        cmd->args[i+1] = NULL;
+        cmd->arg_count -= 2;
     }
     
-    else if (strcmp(args[i], ">>") == 0){
-        if (args[i+1] == NULL ){
-            *error = 1;
-            break;
+    else if (strcmp(cmd->args[i], ">>") == 0){
+        if (cmd->args[i+1] == NULL ){
+            return false;
         }
-        redirection.has_append = 1;
-        strcpy(redirection.append_file, args[i+1]);
-        args[i] = NULL;
-        args[i+1] = NULL;
-        *arg_count -= 2;
+        r->has_append = true;
+        strcpy(r->append_file, cmd->args[i+1]);
+        cmd->args[i] = NULL;
+        cmd->args[i+1] = NULL;
+        cmd->arg_count -= 2;
 
     }
 
     }
 
-    return redirection;
+    return true;
 }
 
 void print_environ(void){
@@ -98,7 +84,7 @@ void print_cwd(void)
     printf("Current Directory: %s\n", cwd);
 }
 
-void change_dir(char*path)
+void change_dir(const char*path)
 {
     char cwd[1024];
     if(chdir(path) == 0)
@@ -127,7 +113,7 @@ void tokenize(char *line, char**args, int*arg_count){
     *arg_count = count;
 }
 
-void set_shell_env(char *program_path)
+void set_shell_env(const char *program_path)
 {
     char full_path[1024];
     realpath(program_path, full_path); // get the absolute full path of program_path and store into full_path
@@ -154,33 +140,33 @@ void display_prompt(void)
     fputs(prompt, stdout);
 }
 
-void apply_output_redirect(Redirection redirection, char **args){
-    if (redirection.has_output == 1)
+void apply_output_redirect(const Redirection *r){
+    if (r->has_output)
     {
-        freopen(redirection.output_file, "w", stdout);
+        freopen(r->output_file, "w", stdout);
     }
 }
 
-void apply_input_redirect(Redirection redirection, char **args){
-    if (redirection.has_input == 1){
-        if (access(redirection.input_file, F_OK) == 0){ // check if file exists.
-        freopen(redirection.input_file, "r", stdin);
+void apply_input_redirect(const Redirection *r){
+    if (r->has_input){
+        if (access(r->input_file, F_OK) == 0){ // check if file exists.
+        freopen(r->input_file, "r", stdin);
         }
         else{
-            printf("ERROR : File %s does not exist\n", redirection.input_file);
+            printf("ERROR : File %s does not exist\n", r->input_file);
             exit(1);
         }
     }
 }
 
-void apply_append_redirect(Redirection redirection){
-    if (redirection.has_append == 1){
-        freopen(redirection.append_file, "a", stdout);
+void apply_append_redirect(const Redirection *r){
+    if (r->has_append){
+        freopen(r->append_file, "a", stdout);
     }
 }
 
-void builtin_help(int *arg_count, char **args, Redirection redirection){
-    if(!args[1]){
+void builtin_help(const Command *cmd){
+    if(!cmd->args[1]){
     char command[MAX_BUFFER];
     build_help_command(command);                
     system(command);
@@ -189,24 +175,25 @@ void builtin_help(int *arg_count, char **args, Redirection redirection){
     else{ print_too_many_args(); }
 }
 
-void run_command(CommandFunction fn, Redirection redirection, char **args, int *arg_count, int is_external){  // Base template of running a command. This uses the strategy design pattern.
-    int has_redirection = redirection.has_input == 1 || redirection.has_output == 1 || redirection.has_append;
+void run_command(CommandFunction fn, const Command *cmd, bool is_external){  // Base template of running a command. This uses the strategy design pattern.
+    const Redirection *r = &cmd->redirection;
+    bool has_redirection = r->has_input || r->has_output || r->has_append;
     if(has_redirection || is_external){
         pid_t pid = fork();
 
         if (pid == 0){ // child process    
         setenv("parent", getenv("SHELL"), 1);  
-        apply_input_redirect(redirection, args);      
-        apply_output_redirect(redirection, args);
-        apply_append_redirect(redirection);
-        fn(arg_count, args, redirection);
+        apply_input_redirect(r);
+        apply_output_redirect(r);
+        apply_append_redirect(r);
+        fn(cmd);
         exit(0);
                         
         }
 
         else if (pid > 1){ // parent process
-            int last_token = *arg_count - 1;
-            if (strcmp(args[last_token], "&") != 0)
+            int last_token = cmd->arg_count - 1;
+            if (strcmp(cmd->args[last_token], "&") != 0)
             {
                 waitpid(pid ,NULL, 0);
             }      
@@ -217,64 +204,52 @@ void run_command(CommandFunction fn, Redirection redirection, char **args, int *
         }
     }
     else{
-        fn(arg_count, args, redirection);
+        fn(cmd);
     }
 }
 
-void builtin_echo(int *arg_count, char **args, Redirection redirection){
-    int reading_from_file = 0;
-    char line[MAX_BUFFER];
-    char *file_args[MAX_ARGS] = {NULL}; 
-    int file_count = 0;
-    int *file_arg_count = &file_count;
-
-    if (redirection.has_input == 1){
-        reading_from_file = 1;
-
-        while(!feof(stdin)){
-        if(fgets(line, MAX_BUFFER, stdin)){
-            tokenize(line, file_args, file_arg_count);
-        }
-
-    }
-    }
-        
+void builtin_echo(const Command *cmd){
     char out[MAX_BUFFER] = "";
-    if (redirection.has_input == 1)
-    {
-        
-        join_args(out, *file_arg_count, file_args, reading_from_file);
-        
+
+    if (cmd->redirection.has_input){
+        char line[MAX_BUFFER];
+        char *file_args[MAX_ARGS] = {NULL};
+        int file_arg_count = 0;
+        while(!feof(stdin)){
+            if(fgets(line, MAX_BUFFER, stdin)){
+                tokenize(line, file_args, &file_arg_count);
+            }
+        }
+        join_args(out, file_args, 0, file_arg_count);   // file: every word
     }
     else{
-        join_args(out, *arg_count, args, reading_from_file);
+        join_args(out, cmd->args, 1, cmd->arg_count);    // skip the word "echo"
     }
-    
     printf("%s\n", out);
 }
 
-void builtin_dir(int *arg_count, char **args, Redirection redirection){
-    if (args[2]){
+void builtin_dir(const Command *cmd){
+    if (cmd->args[2]){
         print_too_many_args();
     }
-    else if (args[1])
+    else if (cmd->args[1])
     {
-        char cmd[MAX_BUFFER];
-        sprintf(cmd, "ls -al %s", args[1]);  // Here create the bash command to be used for listing files of a directory
-        system(cmd);
+        char cmd_line[MAX_BUFFER];
+        sprintf(cmd_line, "ls -al %s", cmd->args[1]);  // Here create the bash command to be used for listing files of a directory
+        system(cmd_line);
     }
     else{
         system("ls -al");
     }
 }
 
-void builtin_cd(int *arg_count, char **args, Redirection redirection){
-    if (args[2]){
+void builtin_cd(const Command *cmd){
+    if (cmd->args[2]){
         print_too_many_args();
     }      
     
-    else if (args[1]){
-        change_dir(args[1]);
+    else if (cmd->args[1]){
+        change_dir(cmd->args[1]);
     }
     
     else{
@@ -282,95 +257,95 @@ void builtin_cd(int *arg_count, char **args, Redirection redirection){
     }
 }
 
-void builtin_environ(int *arg_count, char **args, Redirection redirection){
-    if(!args[1]){ print_environ(); }
+void builtin_environ(const Command *cmd){
+    if(!cmd->args[1]){ print_environ(); }
     else{ print_too_many_args(); } 
 }
 
-void builtin_pause(int *arg_count, char **args, Redirection redirection){
-    if(!args[1]) {
+void builtin_pause(const Command *cmd){
+    if(!cmd->args[1]) {
     getpass("Press enter to continue...");
         }
     else{ print_too_many_args(); }
 }
 
-void builtin_clr(int *arg_count, char **args, Redirection redirection){
-     if (!args[1])
+void builtin_clr(const Command *cmd){
+     if (!cmd->args[1])
      { system("clear"); }
      else{ print_too_many_args(); }  
 }
 
-void builtin_quit(int *arg_count, char **args, Redirection redirection){
-    if(!args[1]){ exit(0); }
+void builtin_quit(const Command *cmd){
+    if(!cmd->args[1]){ exit(0); }
     else{ print_too_many_args(); }
 }
 
 
-void run_external(int *arg_count, char **args, Redirection redirection){
+void run_external(const Command *cmd){
     char *exec_args[MAX_ARGS] = {NULL};
-    build_exec_args(exec_args, args, arg_count, redirection);
+    build_exec_args(exec_args, cmd);
     
-    execvp(args[0], exec_args);
-    printf("%s is an invalid command. \n", args[0]);
+    execvp(cmd->args[0], exec_args);
+    printf("%s is an invalid command. \n", cmd->args[0]);
 }
 
-void dispatch_command(char **args, int *arg_count, Redirection redirection)
+void dispatch_command(const Command *cmd)
 {   
-    int is_internal = 0;
-    int is_external = 1;
-    if(strcmp(args[0], "quit") == 0)
+    const bool is_internal = false;  // these two go away once dispatch becomes a lookup table
+    const bool is_external = true;
+    if(strcmp(cmd->args[0], "quit") == 0)
             {
-                run_command(builtin_quit, redirection, args, arg_count, is_internal);
+                run_command(builtin_quit, cmd, is_internal);
             }
 
-            else if (strcmp(args[0], "help") == 0)
+            else if (strcmp(cmd->args[0], "help") == 0)
             {  
-                run_command(builtin_help, redirection, args, arg_count, is_internal);          
+                run_command(builtin_help, cmd, is_internal);
             }
 
-            else if (strcmp(args[0], "clr") == 0)
+            else if (strcmp(cmd->args[0], "clr") == 0)
                 {   
-                 run_command(builtin_clr, redirection, args, arg_count, is_internal);                 
+                 run_command(builtin_clr, cmd, is_internal);
                 }
     
-            else if(strcmp(args[0], "echo") == 0 ){
-                run_command(builtin_echo, redirection, args, arg_count, is_internal);
+            else if(strcmp(cmd->args[0], "echo") == 0 ){
+                run_command(builtin_echo, cmd, is_internal);
             }
 
-            else if (strcmp(args[0], "dir") == 0)
+            else if (strcmp(cmd->args[0], "dir") == 0)
             {   
-                run_command(builtin_dir, redirection, args, arg_count, is_internal);        
+                run_command(builtin_dir, cmd, is_internal);
             }
 
-            else if(strcmp(args[0], "cd") == 0)
+            else if(strcmp(cmd->args[0], "cd") == 0)
             {
-                run_command(builtin_cd, redirection, args, arg_count, is_internal);
+                run_command(builtin_cd, cmd, is_internal);
             }
 
-            else if(strcmp(args[0], "environ") == 0)
+            else if(strcmp(cmd->args[0], "environ") == 0)
             {
-                run_command(builtin_environ, redirection, args, arg_count, is_internal);                       
+                run_command(builtin_environ, cmd, is_internal);
             }
 
-            else if (strcmp(args[0], "pause") == 0)
+            else if (strcmp(cmd->args[0], "pause") == 0)
             {
-                run_command(builtin_pause, redirection, args, arg_count, is_internal);
+                run_command(builtin_pause, cmd, is_internal);
                 
             }
             else{ // Command is external
-                run_command(run_external, redirection, args, arg_count, is_external);        
+                run_command(run_external, cmd, is_external);
             }
 }
 
-void build_exec_args(char **exec_args, char **args, int *arg_count, Redirection redirection){
-    exec_args[0] = args[0];
+void build_exec_args(char **exec_args, const Command *cmd){
+    exec_args[0] = cmd->args[0];
     int j = 1;
-    for(int i = 1; i < *arg_count; i++)
+    for(int i = 1; i < cmd->arg_count; i++)
     {
-        int is_plain_arg = strcmp(args[i], "<") != 0 && strcmp(args[i], ">") != 0 && strcmp(args[i], "&") != 0;
+        int is_plain_arg = strcmp(cmd->args[i], "<") != 0 && strcmp(cmd->args[i], ">") != 0 && strcmp(cmd->args[i], "&") != 0;
 
         if(is_plain_arg){
-            exec_args[j] = args[i];
+            exec_args[j] = cmd->args[i];
             j = j + 1;
         }
     }
