@@ -24,50 +24,42 @@ void join_args(char *out, char *const *args, int start, int count)
 
 }   
 
-bool parse_redirection(Command *cmd){
+/* args[i] is a redirect operator. Store the word after it in *file and
+   remove both words from the argument list.
+   Returns false if the operator has no word after it. */
+bool take_redirect_operand(Command *cmd, int i, const char **file)
+{
+    if (cmd->args[i + 1] == NULL)
+        return false;
+    *file = cmd->args[i + 1];
+    cmd->args[i] = NULL;
+    cmd->args[i + 1] = NULL;
+    cmd->arg_count -= 2;
+    return true;
+}
+
+bool parse_redirection(Command *cmd)
+{
     Redirection *r = &cmd->redirection;
-         
     *r = (Redirection){0};
-    
+
     int token_count = cmd->arg_count;
-    for(int i = 0; i < token_count; ++i){
-    if (cmd->args[i] == NULL) continue;
-    if(strcmp(cmd->args[i], "<") == 0){
-        if (cmd->args[i+1] == NULL ){
-            return false;
-        }
-        r->has_input = true;
-        strcpy(r->input_file, cmd->args[i+1]);
-        cmd->args[i] = NULL;
-        cmd->args[i+1] = NULL;
-        cmd->arg_count -= 2;
-        
-    }
-    else if (strcmp(cmd->args[i], ">") == 0){
-        if (cmd->args[i+1] == NULL ){
-            return false;
-        }
-        r->has_output = true;
-        strcpy(r->output_file, cmd->args[i+1]);
-        cmd->args[i] = NULL;
-        cmd->args[i+1] = NULL;
-        cmd->arg_count -= 2;
-    }
-    
-    else if (strcmp(cmd->args[i], ">>") == 0){
-        if (cmd->args[i+1] == NULL ){
-            return false;
-        }
-        r->has_append = true;
-        strcpy(r->append_file, cmd->args[i+1]);
-        cmd->args[i] = NULL;
-        cmd->args[i+1] = NULL;
-        cmd->arg_count -= 2;
+    for (int i = 0; i < token_count; ++i) {
+        const char *word = cmd->args[i];
+        bool ok = true;
 
-    }
+        if (word == NULL)
+            continue;
+        if (strcmp(word, "<") == 0)
+            ok = take_redirect_operand(cmd, i, &r->input_file);
+        else if (strcmp(word, ">") == 0)
+            ok = take_redirect_operand(cmd, i, &r->output_file);
+        else if (strcmp(word, ">>") == 0)
+            ok = take_redirect_operand(cmd, i, &r->append_file);
 
+        if (!ok)
+            return false;
     }
-
     return true;
 }
 
@@ -141,14 +133,14 @@ void display_prompt(void)
 }
 
 void apply_output_redirect(const Redirection *r){
-    if (r->has_output)
+    if (r->output_file)
     {
         freopen(r->output_file, "w", stdout);
     }
 }
 
 void apply_input_redirect(const Redirection *r){
-    if (r->has_input){
+    if (r->input_file){
         if (access(r->input_file, F_OK) == 0){ // check if file exists.
         freopen(r->input_file, "r", stdin);
         }
@@ -160,7 +152,7 @@ void apply_input_redirect(const Redirection *r){
 }
 
 void apply_append_redirect(const Redirection *r){
-    if (r->has_append){
+    if (r->append_file){
         freopen(r->append_file, "a", stdout);
     }
 }
@@ -177,7 +169,7 @@ void builtin_help(const Command *cmd){
 
 void run_command(CommandFunction fn, const Command *cmd, bool is_external){  // Base template of running a command. This uses the strategy design pattern.
     const Redirection *r = &cmd->redirection;
-    bool has_redirection = r->has_input || r->has_output || r->has_append;
+    bool has_redirection = r->input_file || r->output_file || r->append_file;
     if(has_redirection || is_external){
         pid_t pid = fork();
 
@@ -211,7 +203,7 @@ void run_command(CommandFunction fn, const Command *cmd, bool is_external){  // 
 void builtin_echo(const Command *cmd){
     char out[MAX_BUFFER] = "";
 
-    if (cmd->redirection.has_input){
+    if (cmd->redirection.input_file){
         char line[MAX_BUFFER];
         char *file_args[MAX_ARGS] = {NULL};
         int file_arg_count = 0;
